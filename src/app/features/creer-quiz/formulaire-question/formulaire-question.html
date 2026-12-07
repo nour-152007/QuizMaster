@@ -1,0 +1,20 @@
+<fieldset [formGroup]="question()">
+  <legend>Question {{ numero() }}</legend>
+  <input formControlName="enonce" placeholder="Énoncé">
+
+  <div formArrayName="choix">
+    @for (c of choix.controls; track c) {
+      <input [formControlName]="$index" placeholder="Choix {{ $index + 1 }}">
+    }
+  </div>
+
+  <p>Bonne réponse :</p>
+  @for (c of choix.controls; track c) {
+    <label>
+      <input type="radio" formControlName="bonneReponse" [value]="$index">
+      {{ $index + 1 }}
+    </label>
+  }
+
+  <button type="button" (click)="supprimer.emit()">Supprimer</button>
+</fieldset>
