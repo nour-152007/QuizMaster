@@ -15,4 +15,20 @@ export class FormulaireQuestion {
   get choix() {
     return this.question().get('choix') as FormArray;
   }
+
+  get enonce() {
+    return this.question().get('enonce')!;
+  }
+
+  get bonneReponse() {
+    return this.question().get('bonneReponse')!;
+  }
+
+  get choixIncomplets() {
+    return this.choix.controls.some((c) => c.touched && c.hasError('required'));
+  }
+
+  get choixDupliques() {
+    return this.choix.controls.some((c) => c.touched) && this.choix.hasError('choixDupliques');
+  }
 }

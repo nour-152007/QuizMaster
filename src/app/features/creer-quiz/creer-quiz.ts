@@ -1,10 +1,24 @@
 import { Component, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ListeQuestions } from './liste-questions/liste-questions';
+import { Difficulte, Quiz } from '../../shared/models/quiz.model';
+import { QuizService } from '../../core/services/quiz.service';
 
-// validateur personnalisé : au moins 5 questions
 function minQuestions(control: AbstractControl): ValidationErrors | null {
   return (control as FormArray).length >= 5 ? null : { minQuestions: true };
+}
+
+function titreSansEspaces(control: AbstractControl): ValidationErrors | null {
+  const v = (control.value ?? '') as string;
+  return v.length > 0 && v.trim().length === 0 ? { espaces: true } : null;
+}
+
+function choixDistincts(control: AbstractControl): ValidationErrors | null {
+  const valeurs = (control.value as string[])
+    .map((v) => (v ?? '').trim().toLowerCase())
+    .filter((v) => v !== '');
+  return new Set(valeurs).size === valeurs.length ? null : { choixDupliques: true };
 }
 
 @Component({
@@ -15,9 +29,13 @@ function minQuestions(control: AbstractControl): ValidationErrors | null {
 })
 export class CreerQuiz {
   private fb = inject(FormBuilder);
+  private quizService = inject(QuizService);
+  private router = inject(Router);
+
   categories = ['Informatique', 'Mathématiques', 'Sciences', 'Histoire', 'Géographie', 'Culture générale'];
+
   form = this.fb.group({
-    titre: ['', Validators.required],
+    titre: ['', [Validators.required, titreSansEspaces]],
     categorie: ['', Validators.required],
     difficulte: ['Facile', Validators.required],
     questions: this.fb.array<FormGroup>([], minQuestions),
@@ -31,10 +49,21 @@ export class CreerQuiz {
     return this.form.controls.questions;
   }
 
+  get titre() {
+    return this.form.controls.titre;
+  }
+
+  get categorie() {
+    return this.form.controls.categorie;
+  }
+
   ajouterQuestion() {
     this.questions.push(this.fb.group({
       enonce: ['', Validators.required],
-      choix: this.fb.array([0, 1, 2, 3].map(() => this.fb.control('', Validators.required))),
+      choix: this.fb.array(
+        [0, 1, 2, 3].map(() => this.fb.control('', Validators.required)),
+        choixDistincts
+      ),
       bonneReponse: this.fb.control<number | null>(null, Validators.required),
     }));
   }
@@ -44,7 +73,26 @@ export class CreerQuiz {
   }
 
   enregistrer() {
-    if (this.form.invalid) return;
-    console.log(this.form.getRawValue()); // plus tard : QuizService
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const v = this.form.getRawValue();
+
+    const quiz: Quiz = {
+      id: crypto.randomUUID(),
+      titre: (v.titre ?? '').trim(),
+      categorie: v.categorie ?? '',
+      difficulte: v.difficulte as Difficulte,
+      questions: v.questions.map((q) => ({
+        id: crypto.randomUUID(),
+        enonce: q['enonce'],
+        choix: q['choix'].map((texte: string) => ({ texte })),
+        bonneReponse: q['bonneReponse'] as number,
+      })),
+    };
+
+    this.quizService.ajouterQuiz(quiz);
+    this.router.navigate(['/catalogue']);
   }
 }
