@@ -1,12 +1,11 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+
+import { Component } from '@angular/core';
+import { PassageQuiz } from './features/passage-quiz/passage-quiz';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [PassageQuiz],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('quiz-master');
-}
+export class App {}

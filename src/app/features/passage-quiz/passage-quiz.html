@@ -1,0 +1,68 @@
+<section class="quiz">
+  @if (!termine()) {
+    @if (questionCourante(); as q) {
+      <header class="quiz__entete">
+        <span>{{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}</span>
+        <span class="quiz__score">{{ textes.score }} : {{ score() }}</span>
+      </header>
+
+      <div class="chrono" [class.chrono--urgent]="tempsRestant() <= 5">
+        <div class="chrono__barre" [style.width.%]="pourcentageTemps()"></div>
+      </div>
+      <p class="chrono__texte">⏱ {{ tempsRestant() }} s</p>
+
+      <h2 class="quiz__question">{{ q.texte }}</h2>
+
+      <ul class="choix">
+        @for (choix of q.choix; track $index) {
+          <li>
+            <button
+              type="button"
+              class="choix__bouton"
+              [class.choix__bouton--correct]="aRepondu() && $index === q.bonneReponse"
+              [class.choix__bouton--faux]="
+                aRepondu() && $index === choixSelectionne() && $index !== q.bonneReponse
+              "
+              [disabled]="aRepondu()"
+              (click)="choisir($index)"
+            >
+              <span class="choix__lettre">{{ lettres[$index] }}</span>
+              <span>{{ choix }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (aRepondu()) {
+        <p class="feedback">
+          @if (choixSelectionne() === null) {
+            {{ textes.tempsEcoule }}
+          } @else if (choixSelectionne() === q.bonneReponse) {
+            {{ textes.correct }}
+          } @else {
+            {{ textes.faux }}
+          }
+        </p>
+
+        <button type="button" class="bouton" (click)="suivant()">
+          {{ estDerniere() ? textes.terminer : textes.suivant }}
+        </button>
+      }
+    }
+  } @else {
+    <div class="final">
+      <h2>{{ textes.termine }}</h2>
+      <p class="final__score">{{ score() }} / {{ total() }}</p>
+      <p>{{ textes.reussite }} : {{ tauxReussite() }} %</p>
+
+      <div class="final__actions">
+        <button type="button" class="bouton bouton--secondaire" (click)="rejouer()">
+          {{ textes.rejouer }}
+        </button>
+        <button type="button" class="bouton" (click)="voirResultats()">
+          {{ textes.voirResultats }}
+        </button>
+      </div>
+    </div>
+  }
+</section>
