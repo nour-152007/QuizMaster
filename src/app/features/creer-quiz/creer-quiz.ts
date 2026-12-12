@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { ListeQuestions } from './liste-questions/liste-questions';
 import { Difficulte, Quiz } from '../../shared/models/quiz.model';
-import { QuizService } from '../../core/services/quiz.service';
+// TODO: décommenter quand le QuizService de Nour sera disponible
+// import { Router } from '@angular/router';
+// import { QuizService } from '../../core/services/quiz.service';
 
 function minQuestions(control: AbstractControl): ValidationErrors | null {
   return (control as FormArray).length >= 5 ? null : { minQuestions: true };
@@ -29,8 +30,8 @@ function choixDistincts(control: AbstractControl): ValidationErrors | null {
 })
 export class CreerQuiz {
   private fb = inject(FormBuilder);
-  private quizService = inject(QuizService);
-  private router = inject(Router);
+  // private quizService = inject(QuizService);
+  // private router = inject(Router);
 
   categories = ['Informatique', 'Mathématiques', 'Sciences', 'Histoire', 'Géographie', 'Culture générale'];
 
@@ -92,7 +93,7 @@ export class CreerQuiz {
       })),
     };
 
-    this.quizService.ajouterQuiz(quiz);
-    this.router.navigate(['/catalogue']);
+    // TODO: this.quizService.ajouterQuiz(quiz); puis this.router.navigate(['/catalogue']);
+    console.log('Quiz prêt à enregistrer :', quiz);
   }
 }
