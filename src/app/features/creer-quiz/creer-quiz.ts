@@ -80,14 +80,14 @@ export class CreerQuiz {
     const v = this.form.getRawValue();
 
     const quiz: Quiz = {
-      id: crypto.randomUUID(),
+      id: Date.now(),
       titre: (v.titre ?? '').trim(),
       categorie: v.categorie ?? '',
       difficulte: v.difficulte as Difficulte,
-      questions: v.questions.map((q) => ({
-        id: crypto.randomUUID(),
-        enonce: q['enonce'],
-        choix: q['choix'].map((texte: string) => ({ texte })),
+      questions: v.questions.map((q, i) => ({
+        id: i + 1,
+        texte: q['enonce'],
+        choix: (q['choix'] as string[]).map((c) => c.trim()),
         bonneReponse: q['bonneReponse'] as number,
       })),
     };
