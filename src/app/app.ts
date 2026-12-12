@@ -1,9 +1,8 @@
-
 import { Component } from '@angular/core';
-import { PassageQuiz } from './features/passage-quiz/passage-quiz';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [PassageQuiz],
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
