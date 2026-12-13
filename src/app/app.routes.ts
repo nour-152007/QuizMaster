@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'creer', title: 'Créer un quiz | QuizMaster', loadComponent: () => import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz) },
   { path: 'resultats', title: 'Résultats | QuizMaster', loadComponent: () => import('./features/resultats/resultats').then((m) => m.Resultats) },
   { path: 'historique', title: 'Historique | QuizMaster', loadComponent: () => import('./features/historique/historique').then((m) => m.Historique) },
+  { path: 'classement', title: 'Classement | QuizMaster', loadComponent: () => import('./features/classement/classement').then((m) => m.Classement) },
   {
     path: 'quiz/:id',
     title: 'Passer un quiz | QuizMaster',

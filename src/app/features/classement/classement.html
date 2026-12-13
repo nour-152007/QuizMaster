@@ -1,1 +1,28 @@
-<p>classement works!</p>
+<section class="classement">
+  <h1>Classement</h1>
+
+  @for (quiz of quizzes(); track quiz.id) {
+    <article class="carte">
+      <h2>{{ quiz.titre }}</h2>
+
+      @if (top(quiz.id).length > 0) {
+        <ol class="liste">
+          @for (e of top(quiz.id); track e.date) {
+            <li>
+              <span class="pseudo">{{ e.pseudo }}</span>
+              <span class="score">{{ e.score }}/{{ e.total }}</span>
+              <span class="date">{{ e.date | date: 'dd/MM/yyyy' }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="vide">
+          Aucun score pour ce quiz.
+          <a [routerLink]="['/quiz', quiz.id]">Sois le premier !</a>
+        </p>
+      }
+    </article>
+  } @empty {
+    <p>Aucun quiz disponible.</p>
+  }
+</section>

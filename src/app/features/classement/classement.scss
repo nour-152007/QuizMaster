@@ -1,0 +1,54 @@
+.classement {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.carte {
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #f5f7fb;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.2rem;
+  }
+}
+
+.liste {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.4rem;
+
+  li {
+    padding-left: 0.25rem;
+  }
+}
+
+.liste li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
+}
+
+.pseudo {
+  font-weight: 700;
+}
+
+.score {
+  font-weight: 800;
+  color: #28416e;
+}
+
+.date {
+  color: #5b6577;
+  font-size: 0.9rem;
+}
+
+.vide {
+  margin: 0;
+  color: #5b6577;
+}
