@@ -1,0 +1,33 @@
+<fieldset [formGroup]="question()">
+  <legend>Question {{ numero() }}</legend>
+
+  <input formControlName="enonce" placeholder="Énoncé">
+  @if (enonce.touched && enonce.invalid) {
+    <p class="erreur">L'énoncé est obligatoire.</p>
+  }
+
+  <div formArrayName="choix">
+    @for (c of choix.controls; track c) {
+      <input [formControlName]="$index" placeholder="Choix {{ $index + 1 }}">
+    }
+  </div>
+  @if (choixIncomplets) {
+    <p class="erreur">Les 4 choix doivent être remplis.</p>
+  }
+  @if (choixDupliques) {
+    <p class="erreur">Les 4 choix doivent être différents.</p>
+  }
+
+  <p>Bonne réponse :</p>
+  @for (c of choix.controls; track c) {
+    <label>
+      <input type="radio" formControlName="bonneReponse" [value]="$index">
+      {{ $index + 1 }}
+    </label>
+  }
+  @if (bonneReponse.touched && bonneReponse.invalid) {
+    <p class="erreur">Choisis la bonne réponse.</p>
+  }
+
+  <button type="button" (click)="supprimer.emit()">Supprimer</button>
+</fieldset>
