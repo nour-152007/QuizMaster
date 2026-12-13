@@ -1,3 +1,23 @@
-import { Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { map } from 'rxjs';
+import { QuizService } from './core/services/quiz.service';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', title: 'Accueil | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
+  { path: 'catalogue', title: 'Catalogue | QuizMaster', loadComponent: () => import('./features/catalogue/catalogue').then((m) => m.Catalogue) },
+  {
+    path: 'quiz/:id',
+    title: 'Passer un quiz | QuizMaster',
+    resolve: {
+      quiz: (route: ActivatedRouteSnapshot) => inject(QuizService)
+        .loadQuizById(Number(route.paramMap.get('id')))
+        .pipe(map((quiz) => {
+          if (!quiz) throw new Error('Quiz introuvable');
+          return quiz;
+        })),
+    },
+    loadComponent: () => import('./features/passage-quiz/passage-quiz').then((m) => m.PassageQuiz),
+  },
+  { path: '**', redirectTo: '' },
+];
