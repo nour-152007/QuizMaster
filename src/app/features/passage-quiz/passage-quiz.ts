@@ -154,7 +154,9 @@ export class PassageQuiz implements OnInit {
   voirResultats(): void {
     const resultat: Resultat = {
       quizId: this.quiz().id,
-      quizTitre: this.quiz().titre,
+      quizTitre: typeof this.quiz().titre === 'string'
+  ? (this.quiz().titre as string)
+  : (this.quiz().titre as { fr: string }).fr,
       // pseudo: to be added if the pseudo step is built before the quiz
       score: this.score(),
       total: this.total(),

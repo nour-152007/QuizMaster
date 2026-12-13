@@ -1,0 +1,66 @@
+export type Cle =
+  | 'CATALOGUE_TITRE' | 'CATALOGUE_SOUS_TITRE' | 'CATALOGUE_ERREUR' | 'CHARGEMENT'
+  | 'COMMENCER' | 'DIFFICULTE' | 'QUESTIONS'
+  | 'Facile' | 'Moyen' | 'Difficile'
+  | 'CREER_TITRE' | 'CREER_SOUS_TITRE' | 'TITRE_QUIZ' | 'TITRE_PLACEHOLDER'
+  | 'CATEGORIE' | 'CHOISIR_CATEGORIE' | 'QUESTION' | 'ENONCE' | 'CHOIX';
+
+export const TEXTES: Record<'fr' | 'ar' | 'en', Record<Cle, string>> = {
+  fr: {
+    CATALOGUE_TITRE: 'Catalogue des quiz',
+    CATALOGUE_SOUS_TITRE: 'Choisis un quiz pour commencer.',
+    CATALOGUE_ERREUR: 'Impossible de charger les quiz.',
+    CHARGEMENT: 'Chargement…',
+    COMMENCER: 'Commencer le quiz',
+    DIFFICULTE: 'Difficulté',
+    QUESTIONS: 'questions',
+    Facile: 'Facile', Moyen: 'Moyen', Difficile: 'Difficile',
+    CREER_TITRE: 'Créer un quiz',
+    CREER_SOUS_TITRE: 'Choisis un titre et une catégorie, puis écris au moins 5 questions.',
+    TITRE_QUIZ: 'Titre du quiz',
+    TITRE_PLACEHOLDER: "Ex : Les bases d'Angular",
+    CATEGORIE: 'Catégorie',
+    CHOISIR_CATEGORIE: 'Choisir une catégorie',
+    QUESTION: 'Question',
+    ENONCE: 'Énoncé de la question',
+    CHOIX: 'Choix',
+  },
+  ar: {
+    CATALOGUE_TITRE: 'كتالوج الاختبارات',
+    CATALOGUE_SOUS_TITRE: 'اختر اختبارًا للبدء.',
+    CATALOGUE_ERREUR: 'تعذّر تحميل الاختبارات.',
+    CHARGEMENT: 'جارٍ التحميل…',
+    COMMENCER: 'ابدأ الاختبار',
+    DIFFICULTE: 'الصعوبة',
+    QUESTIONS: 'أسئلة',
+    Facile: 'سهل', Moyen: 'متوسط', Difficile: 'صعب',
+    CREER_TITRE: 'إنشاء اختبار',
+    CREER_SOUS_TITRE: 'اختر عنوانًا وفئة، ثم اكتب 5 أسئلة على الأقل.',
+    TITRE_QUIZ: 'عنوان الاختبار',
+    TITRE_PLACEHOLDER: 'مثال: أساسيات أنغولار',
+    CATEGORIE: 'الفئة',
+    CHOISIR_CATEGORIE: 'اختر فئة',
+    QUESTION: 'السؤال',
+    ENONCE: 'نص السؤال',
+    CHOIX: 'الخيار',
+  },
+  en: {
+    CATALOGUE_TITRE: 'Quiz catalogue',
+    CATALOGUE_SOUS_TITRE: 'Pick a quiz to get started.',
+    CATALOGUE_ERREUR: 'Could not load the quizzes.',
+    CHARGEMENT: 'Loading…',
+    COMMENCER: 'Start the quiz',
+    DIFFICULTE: 'Difficulty',
+    QUESTIONS: 'questions',
+    Facile: 'Easy', Moyen: 'Medium', Difficile: 'Hard',
+    CREER_TITRE: 'Create a quiz',
+    CREER_SOUS_TITRE: 'Choose a title and a category, then write at least 5 questions.',
+    TITRE_QUIZ: 'Quiz title',
+    TITRE_PLACEHOLDER: 'E.g. Angular basics',
+    CATEGORIE: 'Category',
+    CHOISIR_CATEGORIE: 'Choose a category',
+    QUESTION: 'Question',
+    ENONCE: 'Question text',
+    CHOIX: 'Choice',
+  },
+};

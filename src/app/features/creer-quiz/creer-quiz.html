@@ -1,32 +1,50 @@
-<h1>Créer un quiz</h1>
+<header class="entete">
+  <svg class="logo" viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="Logo création de quiz">
+    <rect width="64" height="64" rx="16" fill="#14213d" />
+    <path d="M32 12l5.5 13.5L52 27l-11 9.5L44 51l-12-7.5L20 51l3-14.5L12 27l14.5-1.5z" fill="#3b9dff" />
+  </svg>
+  <h1>Créer un quiz</h1>
+  <p class="sous-titre">Choisis un titre et une catégorie, puis écris au moins 5 questions.</p>
+</header>
 
 <form [formGroup]="form" (ngSubmit)="enregistrer()">
-  <input formControlName="titre" placeholder="Titre">
-  @if (titre.touched && titre.invalid) {
-    <p class="erreur">
-      @if (titre.hasError('required')) {
-        Le titre est obligatoire.
-      } @else {
-        Le titre ne peut pas contenir que des espaces.
-      }
-    </p>
-  }
-
-  <select formControlName="categorie">
-    <option value="" disabled>Choisir une catégorie</option>
-    @for (c of categories; track c) {
-      <option [value]="c">{{ c }}</option>
+  <section class="carte">
+    <label for="titre">Titre du quiz</label>
+    <input id="titre" formControlName="titre" placeholder="Ex : Les bases d'Angular">
+    @if (titre.touched && titre.invalid) {
+      <p class="erreur">
+        @if (titre.hasError('required')) {
+          Le titre est obligatoire.
+        } @else {
+          Le titre ne peut pas contenir que des espaces.
+        }
+      </p>
     }
-  </select>
-  @if (categorie.touched && categorie.invalid) {
-    <p class="erreur">Choisis une catégorie.</p>
-  }
 
-  <select formControlName="difficulte">
-    <option>Facile</option>
-    <option>Moyen</option>
-    <option>Difficile</option>
-  </select>
+    <div class="ligne">
+      <div class="champ">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" formControlName="categorie">
+          <option value="" disabled>Choisir une catégorie</option>
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        @if (categorie.touched && categorie.invalid) {
+          <p class="erreur">Choisis une catégorie.</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="difficulte">Difficulté</label>
+        <select id="difficulte" formControlName="difficulte">
+          <option>Facile</option>
+          <option>Moyen</option>
+          <option>Difficile</option>
+        </select>
+      </div>
+    </div>
+  </section>
 
   <app-liste-questions
     [questions]="questions"
@@ -37,5 +55,4 @@
     <p class="erreur">Il faut au moins 5 questions.</p>
   }
 
-  <button type="submit">Enregistrer</button>
-</form>
+  <button type="submit" class="enregistrer">Enregistrer le quiz</button>

@@ -1,17 +1,100 @@
 [
-  { "id": 1, "titre": "Angular et TypeScript", "categorie": "Développement web", "difficulte": "Facile", "questions": [
-    { "id": 101, "texte": "Quelle fonctionnalité TypeScript définit un contrat pour la structure d’un objet ?", "choix": ["interface", "console", "décorateur", "module"], "bonneReponse": 0 },
-    { "id": 102, "texte": "Quelle commande lance le serveur de développement Angular ?", "choix": ["ng build", "ng serve", "ng test", "ng deploy"], "bonneReponse": 1 },
-    { "id": 103, "texte": "Quel décorateur déclare un composant Angular ?", "choix": ["@Injectable", "@Component", "@Router", "@Pipe"], "bonneReponse": 1 }
-  ] },
-  { "id": 2, "titre": "Bases de données et SQL", "categorie": "Bases de données", "difficulte": "Moyen", "questions": [
-    { "id": 201, "texte": "Qu’est-ce qui identifie de façon unique chaque ligne d’une table relationnelle ?", "choix": ["Clé primaire", "Classe CSS", "Tableau JSON", "Index HTML"], "bonneReponse": 0 },
-    { "id": 202, "texte": "Quelle commande SQL lit des données dans une table ?", "choix": ["SELECT", "INSERT", "UPDATE", "DROP"], "bonneReponse": 0 },
-    { "id": 203, "texte": "Quelle clause filtre les lignes dans une requête SQL ?", "choix": ["ORDER BY", "WHERE", "GROUP BY", "JOIN"], "bonneReponse": 1 }
-  ] },
-  { "id": 3, "titre": "Cybersécurité et réseaux", "categorie": "Sécurité", "difficulte": "Difficile", "questions": [
-    { "id": 301, "texte": "Quel protocole chiffre le trafic HTTP ?", "choix": ["FTP", "HTTPS", "Telnet", "SMTP"], "bonneReponse": 1 },
-    { "id": 302, "texte": "Quel mécanisme ajoute une preuve supplémentaire à la connexion ?", "choix": ["MFA", "CSS", "DNS", "DHCP"], "bonneReponse": 0 },
-    { "id": 303, "texte": "Quel protocole est recommandé pour une connexion distante sécurisée ?", "choix": ["Telnet", "FTP", "SSH", "HTTP"], "bonneReponse": 2 }
-  ] }
+  {
+    "id": 1,
+    "titre": { "fr": "Cybersécurité et réseaux", "ar": "الأمن السيبراني والشبكات", "en": "Cybersecurity and networks" },
+    "categorie": { "fr": "Sécurité", "ar": "الأمن", "en": "Security" },
+    "difficulte": "Difficile",
+    "questions": [
+      {
+        "id": 1,
+        "texte": { "fr": "Que signifie « VPN » ?", "ar": "ماذا يعني «VPN»؟", "en": "What does “VPN” stand for?" },
+        "choix": [
+          { "fr": "Réseau privé virtuel", "ar": "شبكة خاصة افتراضية", "en": "Virtual Private Network" },
+          { "fr": "Nœud très protégé", "ar": "عقدة محمية جدًا", "en": "Very Protected Node" },
+          { "fr": "Réseau de paquets variable", "ar": "شبكة حزم متغيرة", "en": "Variable Packet Network" },
+          { "fr": "Réseau public vérifié", "ar": "شبكة عامة موثقة", "en": "Verified Public Network" }
+        ],
+        "bonneReponse": 0
+      },
+      {
+        "id": 2,
+        "texte": { "fr": "Quel port est utilisé par défaut par HTTPS ?", "ar": "ما المنفذ الافتراضي لبروتوكول HTTPS؟", "en": "Which port does HTTPS use by default?" },
+        "choix": ["80", "443", "21", "25"],
+        "bonneReponse": 1
+      },
+      {
+        "id": 3,
+        "texte": { "fr": "Quelle attaque utilise de faux e-mails pour voler des informations ?", "ar": "أي هجوم يستخدم رسائل بريد مزيفة لسرقة المعلومات؟", "en": "Which attack uses fake emails to steal information?" },
+        "choix": [
+          { "fr": "DDoS", "ar": "هجوم حجب الخدمة (DDoS)", "en": "DDoS" },
+          { "fr": "Pare-feu", "ar": "جدار الحماية", "en": "Firewall" },
+          { "fr": "Hameçonnage (phishing)", "ar": "التصيد الاحتيالي", "en": "Phishing" },
+          { "fr": "Chiffrement", "ar": "التشفير", "en": "Encryption" }
+        ],
+        "bonneReponse": 2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "titre": { "fr": "Bases de données et SQL", "ar": "قواعد البيانات و SQL", "en": "Databases and SQL" },
+    "categorie": { "fr": "Bases de données", "ar": "قواعد البيانات", "en": "Databases" },
+    "difficulte": "Moyen",
+    "questions": [
+      {
+        "id": 1,
+        "texte": { "fr": "Quelle commande SQL sert à lire des données ?", "ar": "أي أمر SQL يُستخدم لقراءة البيانات؟", "en": "Which SQL command reads data?" },
+        "choix": ["INSERT", "SELECT", "DELETE", "DROP"],
+        "bonneReponse": 1
+      },
+      {
+        "id": 2,
+        "texte": { "fr": "Quelle clause filtre les lignes d'une requête ?", "ar": "أي عبارة تقوم بتصفية صفوف الاستعلام؟", "en": "Which clause filters the rows of a query?" },
+        "choix": ["ORDER BY", "GROUP BY", "WHERE", "JOIN"],
+        "bonneReponse": 2
+      },
+      {
+        "id": 3,
+        "texte": { "fr": "À quoi sert une clé primaire ?", "ar": "ما فائدة المفتاح الأساسي؟", "en": "What is a primary key for?" },
+        "choix": [
+          { "fr": "Chiffrer les données", "ar": "تشفير البيانات", "en": "Encrypting data" },
+          { "fr": "Trier la table", "ar": "ترتيب الجدول", "en": "Sorting the table" },
+          { "fr": "Supprimer les colonnes inutiles", "ar": "حذف الأعمدة غير المفيدة", "en": "Deleting unused columns" },
+          { "fr": "Identifier chaque ligne de façon unique", "ar": "تعريف كل صف بشكل فريد", "en": "Uniquely identifying each row" }
+        ],
+        "bonneReponse": 3
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "titre": { "fr": "Angular et TypeScript", "ar": "أنغولار وتايب سكريبت", "en": "Angular and TypeScript" },
+    "categorie": { "fr": "Développement web", "ar": "تطوير الويب", "en": "Web development" },
+    "difficulte": "Facile",
+    "questions": [
+      {
+        "id": 1,
+        "texte": { "fr": "Quel langage est utilisé par Angular ?", "ar": "ما اللغة التي يستخدمها أنغولار؟", "en": "Which language does Angular use?" },
+        "choix": [
+          { "fr": "Python", "ar": "بايثون", "en": "Python" },
+          { "fr": "TypeScript", "ar": "تايب سكريبت", "en": "TypeScript" },
+          { "fr": "Java", "ar": "جافا", "en": "Java" },
+          { "fr": "PHP", "ar": "بي إتش بي", "en": "PHP" }
+        ],
+        "bonneReponse": 1
+      },
+      {
+        "id": 2,
+        "texte": { "fr": "Quel décorateur définit un composant Angular ?", "ar": "أي مُزخرف (decorator) يعرّف مكوّن أنغولار؟", "en": "Which decorator defines an Angular component?" },
+        "choix": ["@Component", "@Service", "@Module", "@Route"],
+        "bonneReponse": 0
+      },
+      {
+        "id": 3,
+        "texte": { "fr": "Quelle commande crée un nouveau projet Angular ?", "ar": "أي أمر ينشئ مشروع أنغولار جديدًا؟", "en": "Which command creates a new Angular project?" },
+        "choix": ["ng build", "ng serve", "ng new", "ng test"],
+        "bonneReponse": 2
+      }
+    ]
+  }
 ]

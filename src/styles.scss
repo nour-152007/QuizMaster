@@ -1,1 +1,32 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root {
+  --couleur-fond: #f5f7fb;
+  --couleur-carte: #ffffff;
+  --couleur-champ: #ffffff;
+  --couleur-texte: #172033;
+  --couleur-texte-doux: #5b667a;
+  --couleur-bordure: #cbd3e1;
+  --couleur-accent: #2557a7;
+  --couleur-accent-survol: #1d4687;
+  --couleur-erreur: #dc2626;
+  --couleur-succes: #15803d;
+}
+
+body.sombre {
+  --couleur-fond: #0a1330;
+  --couleur-carte: #111f4a;
+  --couleur-champ: #0c1738;
+  --couleur-texte: #f1f5ff;
+  --couleur-texte-doux: #9db0d8;
+  --couleur-bordure: #243574;
+  --couleur-accent: #4f8cff;
+  --couleur-accent-survol: #3b78ec;
+  --couleur-erreur: #ff7b7b;
+  --couleur-succes: #22c55e;
+}
+
+body {
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+}

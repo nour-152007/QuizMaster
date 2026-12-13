@@ -1,10 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ListeQuestions } from './liste-questions/liste-questions';
 import { Difficulte, Quiz } from '../../shared/models/quiz.model';
-// TODO: décommenter quand le QuizService de Nour sera disponible
-// import { Router } from '@angular/router';
-// import { QuizService } from '../../core/services/quiz.service';
+import { QuizService } from '../../core/services/quiz.service';
 
 function minQuestions(control: AbstractControl): ValidationErrors | null {
   return (control as FormArray).length >= 5 ? null : { minQuestions: true };
@@ -28,12 +27,15 @@ function choixDistincts(control: AbstractControl): ValidationErrors | null {
   templateUrl: './creer-quiz.html',
   styleUrl: './creer-quiz.scss',
 })
-export class CreerQuiz {
+export class CreerQuiz implements OnDestroy {
   private fb = inject(FormBuilder);
-  // private quizService = inject(QuizService);
-  // private router = inject(Router);
+  private quizService = inject(QuizService);
+  private router = inject(Router);
 
- categories = ['Développement web', 'Bases de données', 'Sécurité', 'Mathématiques', 'Culture générale'];
+  private derniereEtoile = 0;
+  private etoiles = new Set<HTMLElement>();
+
+  categories = ['Développement web', 'Bases de données', 'Sécurité', 'Mathématiques', 'Culture générale'];
 
   form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]],
@@ -93,7 +95,57 @@ export class CreerQuiz {
       })),
     };
 
-    // TODO: this.quizService.ajouterQuiz(quiz); puis this.router.navigate(['/catalogue']);
-    console.log('Quiz prêt à enregistrer :', quiz);
+    this.quizService.addQuiz(quiz);
+    this.router.navigate(['/catalogue']);
+  }
+
+  @HostListener('document:mousemove', ['$event'])
+  surMouvement(e: MouseEvent) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const maintenant = performance.now();
+    if (maintenant - this.derniereEtoile < 45) return;
+    this.derniereEtoile = maintenant;
+    this.creerEtoile(e.clientX, e.clientY);
+  }
+
+  private creerEtoile(x: number, y: number) {
+    const etoile = document.createElement('span');
+    etoile.textContent = '✦';
+    Object.assign(etoile.style, {
+      position: 'fixed',
+      left: `${x}px`,
+      top: `${y}px`,
+      fontSize: `${8 + Math.random() * 10}px`,
+      lineHeight: '1',
+      color: '#3b9dff',
+      textShadow: '0 0 6px #3b9dff, 0 0 14px #1d6fe0',
+      pointerEvents: 'none',
+      userSelect: 'none',
+      zIndex: '9999',
+    });
+    document.body.appendChild(etoile);
+    this.etoiles.add(etoile);
+
+    const dx = (Math.random() - 0.5) * 50;
+    const dy = 20 + Math.random() * 40;
+    const animation = etoile.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+        {
+          transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0) rotate(180deg)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 700 + Math.random() * 500, easing: 'ease-out' }
+    );
+    animation.onfinish = () => {
+      etoile.remove();
+      this.etoiles.delete(etoile);
+    };
+  }
+
+  ngOnDestroy() {
+    this.etoiles.forEach((e) => e.remove());
+    this.etoiles.clear();
   }
 }
