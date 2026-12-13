@@ -1,0 +1,8 @@
+<header class="bar">
+  <a class="brand" routerLink="/" aria-label="QuizMaster">QuizMaster</a>
+  <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
+    <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
+  </nav>
+  <app-langue-selector />
+</header>

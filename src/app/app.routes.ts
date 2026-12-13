@@ -5,6 +5,7 @@ import { QuizService } from './core/services/quiz.service';
 
 export const routes: Routes = [
   { path: '', title: 'Accueil | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
+  { path: 'accueil', title: 'Accueil | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
   { path: 'catalogue', title: 'Catalogue | QuizMaster', loadComponent: () => import('./features/catalogue/catalogue').then((m) => m.Catalogue) },
   { path: 'creer', title: 'Créer un quiz | QuizMaster', loadComponent: () => import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz) },
   {
@@ -20,5 +21,6 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./features/passage-quiz/passage-quiz').then((m) => m.PassageQuiz),
   },
+  { path: 'resultats', title: 'Résultats | QuizMaster', loadComponent: () => import('./features/resultats/resultats').then((m) => m.Resultats) },
   { path: '**', redirectTo: '' },
 ];

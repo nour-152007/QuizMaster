@@ -45,8 +45,10 @@ export class QuizService {
   }
 
   addQuiz(quiz: Quiz): void {
-    this.quizzesState.update((quizzes) => this.mergeById(quizzes, [quiz]));
-    this.writeCreatedQuizzes(this.quizzesState());
+    // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
+    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
+    this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
+    this.writeCreatedQuizzes(savedQuizzes);
   }
 
   private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {
