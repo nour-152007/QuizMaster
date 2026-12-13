@@ -1,0 +1,17 @@
+[
+  { "id": 1, "titre": "Angular et TypeScript", "categorie": "Développement web", "difficulte": "Facile", "questions": [
+    { "id": 101, "texte": "Quelle fonctionnalité TypeScript définit un contrat pour la structure d’un objet ?", "choix": ["interface", "console", "décorateur", "module"], "bonneReponse": 0 },
+    { "id": 102, "texte": "Quelle commande lance le serveur de développement Angular ?", "choix": ["ng build", "ng serve", "ng test", "ng deploy"], "bonneReponse": 1 },
+    { "id": 103, "texte": "Quel décorateur déclare un composant Angular ?", "choix": ["@Injectable", "@Component", "@Router", "@Pipe"], "bonneReponse": 1 }
+  ] },
+  { "id": 2, "titre": "Bases de données et SQL", "categorie": "Bases de données", "difficulte": "Moyen", "questions": [
+    { "id": 201, "texte": "Qu’est-ce qui identifie de façon unique chaque ligne d’une table relationnelle ?", "choix": ["Clé primaire", "Classe CSS", "Tableau JSON", "Index HTML"], "bonneReponse": 0 },
+    { "id": 202, "texte": "Quelle commande SQL lit des données dans une table ?", "choix": ["SELECT", "INSERT", "UPDATE", "DROP"], "bonneReponse": 0 },
+    { "id": 203, "texte": "Quelle clause filtre les lignes dans une requête SQL ?", "choix": ["ORDER BY", "WHERE", "GROUP BY", "JOIN"], "bonneReponse": 1 }
+  ] },
+  { "id": 3, "titre": "Cybersécurité et réseaux", "categorie": "Sécurité", "difficulte": "Difficile", "questions": [
+    { "id": 301, "texte": "Quel protocole chiffre le trafic HTTP ?", "choix": ["FTP", "HTTPS", "Telnet", "SMTP"], "bonneReponse": 1 },
+    { "id": 302, "texte": "Quel mécanisme ajoute une preuve supplémentaire à la connexion ?", "choix": ["MFA", "CSS", "DNS", "DHCP"], "bonneReponse": 0 },
+    { "id": 303, "texte": "Quel protocole est recommandé pour une connexion distante sécurisée ?", "choix": ["Telnet", "FTP", "SSH", "HTTP"], "bonneReponse": 2 }
+  ] }
+]

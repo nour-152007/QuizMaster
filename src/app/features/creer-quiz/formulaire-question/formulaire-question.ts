@@ -1,0 +1,34 @@
+import { Component, input, output } from '@angular/core';
+import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-formulaire-question',
+  imports: [ReactiveFormsModule],
+  templateUrl: './formulaire-question.html',
+  styleUrl: './formulaire-question.scss',
+})
+export class FormulaireQuestion {
+  question = input.required<FormGroup>();
+  numero = input.required<number>();
+  supprimer = output<void>();
+
+  get choix() {
+    return this.question().get('choix') as FormArray;
+  }
+
+  get enonce() {
+    return this.question().get('enonce')!;
+  }
+
+  get bonneReponse() {
+    return this.question().get('bonneReponse')!;
+  }
+
+  get choixIncomplets() {
+    return this.choix.controls.some((c) => c.touched && c.hasError('required'));
+  }
+
+  get choixDupliques() {
+    return this.choix.controls.some((c) => c.touched) && this.choix.hasError('choixDupliques');
+  }
+}
