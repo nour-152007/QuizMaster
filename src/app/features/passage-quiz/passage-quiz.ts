@@ -15,129 +15,129 @@ import { TimerService } from '../../core/services/timer.service';
 import { Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
-const TEMPS_PAR_QUESTION = 20;      // seconds
-const DELAI_APRES_EXPIRATION = 1500; // ms: time to show the correct answer before moving on
+const TEMPS_PAR_QUESTION = 20;
+const DELAI_APRES_EXPIRATION = 1500;
+
+type QuestionDePassage = Quiz['questions'][number] & { explication?: string };
+type QuizDePassage = Omit<Quiz, 'questions'> & {
+  passage?: string;
+  questions: QuestionDePassage[];
+};
 
 @Component({
   selector: 'app-passage-quiz',
   standalone: true,
   imports: [],
-  providers: [TimerService], // one timer per quiz page
+  providers: [TimerService],
   templateUrl: './passage-quiz.html',
   styleUrl: './passage-quiz.scss',
 })
 export class PassageQuiz implements OnInit {
-  // ---- Injected tools ----
   private readonly timer = inject(TimerService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  // ---- INTEGRATION POINT 1: the quiz ----
-  // For now: a sample quiz. Later: load it with the team's QuizService
-  // (for example from the route parameter /quiz/:id).
-  readonly quiz = input<Quiz>(QUIZ_EXEMPLE);
+  // Accepts the shared Quiz model while allowing this feature's optional passage text.
+  readonly quiz = input<QuizDePassage>(QUIZ_EXEMPLE);
 
-  // ---- INTEGRATION POINT 2: texts ----
-  // For now: French texts here. Later: replace with the team's i18n service keys.
   readonly textes = {
     question: 'Question',
     score: 'Score',
     suivant: 'Suivant',
-    terminer: 'Terminer',
+    terminer: 'Voir les résultats',
     correct: 'Bonne réponse !',
     faux: 'Mauvaise réponse.',
     tempsEcoule: 'Temps écoulé !',
-    termine: 'Quiz terminé',
+    termine: 'Résultats du quiz',
     reussite: 'Taux de réussite',
     rejouer: 'Rejouer',
-    voirResultats: 'Voir les résultats',
+    retourCatalogue: 'Retour au catalogue',
+    passage: 'Texte à lire',
+    recapitulatif: 'Récapitulatif des réponses',
+    sansReponse: 'Aucune réponse',
+    reponseCorrecte: 'Réponse correcte',
   };
   readonly lettres = ['A', 'B', 'C', 'D'];
 
-  // ---- State (signals) ----
   readonly indexCourant = signal(0);
   readonly choixSelectionne = signal<number | null>(null);
   readonly aRepondu = signal(false);
   readonly reponses = signal<Reponse[]>([]);
   readonly termine = signal(false);
+  readonly pseudoSaisie = signal('');
+  readonly pseudo = signal('');
+  readonly pseudoInvalide = signal(false);
+  readonly quizCommence = signal(false);
 
-  // ---- Derived values (computed) ----
   readonly questionCourante = computed(() => this.quiz().questions[this.indexCourant()]);
   readonly total = computed(() => this.quiz().questions.length);
-  readonly score = computed(() => this.reponses().filter((r) => r.correcte).length);
+  readonly score = computed(() => this.reponses().filter((reponse) => reponse.correcte).length);
   readonly estDerniere = computed(() => this.indexCourant() === this.total() - 1);
   readonly tauxReussite = computed(() =>
-    this.total() > 0 ? Math.round((this.score() / this.total()) * 100) : 0
+    this.total() > 0 ? Math.round((this.score() / this.total()) * 100) : 0,
+  );
+  readonly progression = computed(() =>
+    this.total() > 0 ? ((this.indexCourant() + 1) / this.total()) * 100 : 0,
+  );
+  readonly resultatQuestions = computed(() =>
+    this.quiz().questions.map((question, index) => ({
+      question,
+      reponse: this.reponses()[index],
+    })),
   );
 
-  // ---- Timer values exposed to the template ----
   readonly tempsRestant = this.timer.tempsRestant;
   readonly pourcentageTemps = this.timer.pourcentage;
 
   private prochaineQuestionTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    // effect(): runs again whenever a signal it reads changes.
-    // Here it reads timer.expire(): when time runs out, we handle it.
     effect(() => {
       if (this.timer.expire()) {
-        // untracked: don't let this effect depend on the signals used inside
         untracked(() => this.gererTempsEcoule());
       }
     });
 
-    // Cleanup when the component is destroyed (the timer cleans itself)
     this.destroyRef.onDestroy(() => this.annulerProchaineQuestion());
   }
 
   ngOnInit(): void {
-    this.timer.demarrer(TEMPS_PAR_QUESTION);
+    if (this.total() === 0) this.termine.set(true);
   }
 
-  // The player clicks an answer
+  commencer(event: Event): void {
+    event.preventDefault();
+    const pseudo = this.pseudoSaisie().trim();
+    if (!pseudo) {
+      this.pseudoInvalide.set(true);
+      return;
+    }
+
+    this.pseudo.set(pseudo);
+    this.pseudoInvalide.set(false);
+    this.quizCommence.set(true);
+    if (this.total() > 0) this.timer.demarrer(TEMPS_PAR_QUESTION);
+  }
+
   choisir(index: number): void {
-    if (this.aRepondu() || this.termine()) return; // only one answer per question
+    if (this.aRepondu() || this.termine()) return;
     this.timer.arreter();
     this.enregistrer(index);
   }
 
-  // Time reached zero without an answer
-  private gererTempsEcoule(): void {
-    if (this.aRepondu() || this.termine()) return;
-    this.enregistrer(null);
-    this.prochaineQuestionTimeout = setTimeout(() => this.suivant(), DELAI_APRES_EXPIRATION);
-  }
-
-  // Saves the answer once. Score is computed from this list, so it can't be counted twice.
-  private enregistrer(index: number | null): void {
-    const question = this.questionCourante();
-    const correcte = index !== null && index === question.bonneReponse;
-
-    this.reponses.update((liste) => [
-      ...liste,
-      { questionId: question.id, choixIndex: index, correcte },
-    ]);
-    this.choixSelectionne.set(index);
-    this.aRepondu.set(true);
-  }
-
   suivant(): void {
-    if (!this.aRepondu()) return; // can't skip without answering
+    if (!this.aRepondu()) return;
     this.annulerProchaineQuestion();
 
     if (this.estDerniere()) {
       this.terminerQuiz();
       return;
     }
-    this.indexCourant.update((i) => i + 1);
+
+    this.indexCourant.update((index) => index + 1);
     this.choixSelectionne.set(null);
     this.aRepondu.set(false);
     this.timer.demarrer(TEMPS_PAR_QUESTION);
-  }
-
-  private terminerQuiz(): void {
-    this.timer.arreter();
-    this.termine.set(true);
   }
 
   rejouer(): void {
@@ -147,15 +147,21 @@ export class PassageQuiz implements OnInit {
     this.aRepondu.set(false);
     this.reponses.set([]);
     this.termine.set(false);
-    this.timer.demarrer(TEMPS_PAR_QUESTION);
+
+    if (this.total() > 0) {
+      this.timer.demarrer(TEMPS_PAR_QUESTION);
+    }
   }
 
-  // ---- INTEGRATION POINT 3: send the result to the Results page ----
+  retourCatalogue(): void {
+    void this.router.navigate(['/catalogue']);
+  }
+
   voirResultats(): void {
     const resultat: Resultat = {
       quizId: this.quiz().id,
       quizTitre: this.quiz().titre,
-      // pseudo: to be added if the pseudo step is built before the quiz
+      pseudo: this.pseudo(),
       score: this.score(),
       total: this.total(),
       tauxReussite: this.tauxReussite(),
@@ -163,9 +169,32 @@ export class PassageQuiz implements OnInit {
       date: new Date().toISOString(),
     };
 
-    // TEMPORARY: route name and way of passing data must match the team's
-    // ResultsComponent / QuizService. Adapt this line when you see their code.
-    this.router.navigate(['/resultats'], { state: { resultat } });
+    void this.router.navigate(['/resultats'], { state: { resultat } });
+  }
+
+  private gererTempsEcoule(): void {
+    if (this.aRepondu() || this.termine()) return;
+
+    this.enregistrer(null);
+    this.prochaineQuestionTimeout = setTimeout(() => this.suivant(), DELAI_APRES_EXPIRATION);
+  }
+
+  private enregistrer(index: number | null): void {
+    const question = this.questionCourante();
+    if (!question) return;
+
+    const correcte = index !== null && index === question.bonneReponse;
+    this.reponses.update((liste) => [
+      ...liste,
+      { questionId: question.id, choixIndex: index, correcte },
+    ]);
+    this.choixSelectionne.set(index);
+    this.aRepondu.set(true);
+  }
+
+  private terminerQuiz(): void {
+    this.timer.arreter();
+    this.termine.set(true);
   }
 
   private annulerProchaineQuestion(): void {
