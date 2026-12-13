@@ -1,0 +1,21 @@
+{
+  "navbar.navigation": "التنقل الرئيسي",
+  "navbar.home": "الرئيسية",
+  "navbar.catalogue": "قائمة الاختبارات",
+  "navbar.language": "اللغة",
+  "accueil.eyebrow": "تعلّم واستمتع",
+  "accueil.title": "مرحبًا بك في QuizMaster",
+  "accueil.description": "اختر موضوعًا، أجب عن الأسئلة، واختبر معلوماتك.",
+  "accueil.cta": "اكتشف الاختبارات",
+  "catalogue.title": "قائمة الاختبارات",
+  "catalogue.description": "اختر اختبارًا للبدء.",
+  "catalogue.loading": "جارٍ تحميل الاختبارات…",
+  "catalogue.empty": "لا توجد اختبارات متاحة حاليًا.",
+  "catalogue.difficulty": "الصعوبة",
+  "catalogue.questions": "أسئلة",
+  "catalogue.start": "ابدأ الاختبار",
+  "resultats.title": "نتائج الاختبار",
+  "resultats.rate": "نسبة النجاح",
+  "resultats.missing": "لا توجد نتائج لعرضها. أكمل اختبارًا لرؤية نتيجتك.",
+  "resultats.back": "العودة إلى قائمة الاختبارات"
+}
