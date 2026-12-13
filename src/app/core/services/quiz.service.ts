@@ -1,34 +1,78 @@
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { catchError, finalize, map, Observable, of, tap } from 'rxjs';
 import { Quiz } from '../../shared/models/quiz.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
-  private http = inject(HttpClient);
-  private readonly cle = 'quizmaster_quizzes';
+  private readonly http = inject(HttpClient);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly dataUrl = '/data/quiz.json';
+  private readonly storageKey = 'quizmaster.created-quizzes';
+  private readonly quizzesState = signal<Quiz[]>([]);
+  private readonly loadingState = signal(false);
+  private readonly errorState = signal<string | null>(null);
 
-  getQuizCrees(): Quiz[] {
+  readonly quizzes = this.quizzesState.asReadonly();
+  readonly loading = this.loadingState.asReadonly();
+  readonly error = this.errorState.asReadonly();
+  readonly totalQuizzes = computed(() => this.quizzesState().length);
+
+  loadQuizzes(): Observable<Quiz[]> {
+    this.loadingState.set(true);
+    this.errorState.set(null);
+    const saved = this.readCreatedQuizzes();
+    return this.http.get<Quiz[]>(this.dataUrl).pipe(
+      map((base) => this.mergeById(base, saved)),
+      tap((quizzes) => this.quizzesState.set(quizzes)),
+      catchError((error: unknown) => {
+        console.error('Could not load quiz data:', error);
+        this.errorState.set('Impossible de charger les quiz.');
+        this.quizzesState.set(saved);
+        return of(saved);
+      }),
+      finalize(() => this.loadingState.set(false)),
+    );
+  }
+
+  getQuizById(id: number): Quiz | undefined {
+    return this.quizzesState().find((quiz) => quiz.id === id);
+  }
+
+  loadQuizById(id: number): Observable<Quiz | undefined> {
+    return this.loadQuizzes().pipe(map((quizzes) => quizzes.find((quiz) => quiz.id === id)));
+  }
+
+  addQuiz(quiz: Quiz): void {
+    this.quizzesState.update((quizzes) => this.mergeById(quizzes, [quiz]));
+    this.writeCreatedQuizzes(this.quizzesState());
+  }
+
+  private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {
+    const byId = new Map(base.map((quiz) => [quiz.id, quiz]));
+    for (const quiz of extras) byId.set(quiz.id, quiz);
+    return [...byId.values()];
+  }
+
+  private readCreatedQuizzes(): Quiz[] {
+    if (!this.isBrowser) return [];
     try {
-      return JSON.parse(localStorage.getItem(this.cle) ?? '[]');
-    } catch {
+      const raw = localStorage.getItem(this.storageKey);
+      return raw ? JSON.parse(raw) as Quiz[] : [];
+    } catch (error) {
+      console.error('Could not read saved quizzes:', error);
       return [];
     }
   }
 
-  ajouterQuiz(quiz: Quiz): void {
-    const liste = this.getQuizCrees();
-    liste.push(quiz);
-    localStorage.setItem(this.cle, JSON.stringify(liste));
-  }
-
-  getTousLesQuiz(): Observable<Quiz[]> {
-    return this.http
-      .get<Quiz[]>('assets/quiz.json')
-      .pipe(map((base) => [...base, ...this.getQuizCrees()]));
-  }
-
-  getQuizParId(id: number): Observable<Quiz | undefined> {
-    return this.getTousLesQuiz().pipe(map((liste) => liste.find((q) => q.id === id)));
+  private writeCreatedQuizzes(quizzes: Quiz[]): void {
+    if (!this.isBrowser) return;
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(quizzes));
+    } catch (error) {
+      console.error('Could not save quizzes:', error);
+      this.errorState.set('Impossible d’enregistrer le quiz sur cet appareil.');
+    }
   }
 }
