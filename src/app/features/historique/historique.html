@@ -1,1 +1,19 @@
-<p>historique works!</p>
+<section class="historique">
+  <h1>Historique des parties</h1>
+
+  @if (parties().length > 0) {
+    <ul class="liste">
+      @for (p of parties(); track p.date) {
+        <li>
+          <span class="titre">{{ p.quizTitre }}</span>
+          <span class="score">{{ p.score }}/{{ p.total }}</span>
+          <span class="date">{{ p.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </li>
+      }
+    </ul>
+    <button type="button" class="btn danger" (click)="effacer()">Effacer l’historique</button>
+  } @else {
+    <p>Aucune partie enregistrée pour le moment.</p>
+    <a class="btn" routerLink="/catalogue">Jouer un quiz</a>
+  }
+</section>

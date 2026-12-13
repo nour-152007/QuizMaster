@@ -1,0 +1,62 @@
+.historique {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.liste {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: #f5f7fb;
+  }
+}
+
+.titre {
+  font-weight: 700;
+}
+
+.score {
+  font-weight: 800;
+  color: #28416e;
+}
+
+.date {
+  color: #5b6577;
+  font-size: 0.9rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #14213d;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.danger {
+    background: #d64545;
+  }
+}
+
+@media (max-width: 480px) {
+  .liste li {
+    grid-template-columns: 1fr auto;
+
+    .date {
+      grid-column: 1 / -1;
+    }
+  }
+}
