@@ -7,6 +7,7 @@ export const routes: Routes = [
   { path: '', title: 'Accueil | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
   { path: 'catalogue', title: 'Catalogue | QuizMaster', loadComponent: () => import('./features/catalogue/catalogue').then((m) => m.Catalogue) },
   { path: 'creer', title: 'Créer un quiz | QuizMaster', loadComponent: () => import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz) },
+  { path: 'resultats', title: 'Résultats | QuizMaster', loadComponent: () => import('./features/resultats/resultats').then((m) => m.Resultats) },
   {
     path: 'quiz/:id',
     title: 'Passer un quiz | QuizMaster',

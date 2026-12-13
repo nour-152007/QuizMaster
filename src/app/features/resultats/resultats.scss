@@ -1,0 +1,76 @@
+.resultats {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.score {
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.score-valeur {
+  font-size: 3rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.score-taux {
+  font-size: 1.2rem;
+  color: #28416e;
+  margin: 0;
+}
+
+.details {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+
+  li {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border-left: 0.35rem solid;
+    background: #f5f7fb;
+  }
+
+  p {
+    margin: 0.2rem 0;
+  }
+}
+
+.juste {
+  border-color: #2e9e5b;
+}
+
+.faux {
+  border-color: #d64545;
+}
+
+.question {
+  font-weight: 700;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.btn {
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.5rem;
+  background: #14213d;
+  color: white;
+  text-decoration: none;
+
+  &.secondaire {
+    background: #e7ecf5;
+    color: #14213d;
+  }
+}
+
+.vide {
+  text-align: center;
+}

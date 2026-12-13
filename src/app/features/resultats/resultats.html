@@ -1,1 +1,33 @@
-<p>resultats works!</p>
+@if (resultat(); as r) {
+  <section class="resultats">
+    <h1>Résultats : {{ r.quizTitre }}</h1>
+
+    <div class="score">
+      <p class="score-valeur">{{ r.score }}/{{ r.total }}</p>
+      <p class="score-taux">{{ r.tauxReussite }} % de réussite</p>
+    </div>
+
+    <ol class="details">
+      @for (d of details(); track d.numero) {
+        <li [class.juste]="d.correcte" [class.faux]="!d.correcte">
+          <p class="question">{{ d.numero }}. {{ d.texte }}</p>
+          <p>Ta réponse : {{ d.choixJoueur }}</p>
+          @if (!d.correcte) {
+            <p>Bonne réponse : {{ d.bonneReponse }}</p>
+          }
+        </li>
+      }
+    </ol>
+
+    <div class="boutons">
+      <a class="btn" [routerLink]="['/quiz', r.quizId]">Rejouer</a>
+      <a class="btn secondaire" routerLink="/catalogue">Retour au catalogue</a>
+    </div>
+  </section>
+} @else {
+  <section class="resultats vide">
+    <h1>Aucun résultat à afficher</h1>
+    <p>Joue d’abord un quiz pour voir ton score ici.</p>
+    <a class="btn" routerLink="/catalogue">Aller au catalogue</a>
+  </section>
+}
