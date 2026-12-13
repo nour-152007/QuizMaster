@@ -33,7 +33,7 @@ export class CreerQuiz {
   // private quizService = inject(QuizService);
   // private router = inject(Router);
 
-  categories = ['Informatique', 'Mathématiques', 'Sciences', 'Histoire', 'Géographie', 'Culture générale'];
+ categories = ['Développement web', 'Bases de données', 'Sécurité', 'Mathématiques', 'Culture générale'];
 
   form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]],

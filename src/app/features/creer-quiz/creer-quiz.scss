@@ -4,6 +4,7 @@
   margin: 0 auto;
   padding: 16px;
   font-family: Arial, sans-serif;
+  color: var(--couleur-texte, #172033);
 }
 
 input, select {
@@ -12,8 +13,10 @@ input, select {
   width: 100%;
   margin-bottom: 12px;
   padding: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--couleur-bordure, #cccccc);
   border-radius: 8px;
+  background: var(--couleur-carte, #ffffff);
+  color: var(--couleur-texte, #172033);
 }
 
 button {
@@ -32,6 +35,7 @@ button:disabled {
   background: #bbb;
   cursor: not-allowed;
 }
+
 .erreur {
   margin: 0 0 10px;
   color: #dc2626;

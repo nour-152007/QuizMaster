@@ -2,8 +2,10 @@ fieldset {
   min-width: 0;
   margin: 0 0 16px;
   padding: 16px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--couleur-bordure, #dddddd);
   border-radius: 12px;
+  background: var(--couleur-carte, #ffffff);
+  color: var(--couleur-texte, #172033);
 }
 
 input:not([type='radio']) {
@@ -11,8 +13,10 @@ input:not([type='radio']) {
   width: 100%;
   margin-bottom: 8px;
   padding: 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--couleur-bordure, #cccccc);
   border-radius: 8px;
+  background: var(--couleur-carte, #ffffff);
+  color: var(--couleur-texte, #172033);
 }
 
 label {
@@ -29,6 +33,7 @@ button {
   color: white;
   cursor: pointer;
 }
+
 .erreur {
   margin: 0 0 10px;
   color: #dc2626;
