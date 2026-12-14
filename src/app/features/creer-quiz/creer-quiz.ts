@@ -1,3 +1,4 @@
+import { I18nService } from '../../core/services/i18n.service';
 import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -31,11 +32,23 @@ export class CreerQuiz implements OnDestroy {
   private fb = inject(FormBuilder);
   private quizService = inject(QuizService);
   private router = inject(Router);
-
+  readonly i18n = inject(I18nService);
   private derniereEtoile = 0;
   private etoiles = new Set<HTMLElement>();
 
-  categories = ['Développement web', 'Bases de données', 'Sécurité', 'Mathématiques', 'Culture générale'];
+  categories = [
+    { valeur: 'Développement web', cle: 'cat.web' },
+    { valeur: 'Bases de données', cle: 'cat.bdd' },
+    { valeur: 'Sécurité', cle: 'cat.securite' },
+    { valeur: 'Mathématiques', cle: 'cat.maths' },
+    { valeur: 'Culture générale', cle: 'cat.culture' },
+  ];
+
+  difficultes = [
+    { valeur: 'Facile', cle: 'diff.facile' },
+    { valeur: 'Moyen', cle: 'diff.moyen' },
+    { valeur: 'Difficile', cle: 'diff.difficile' },
+  ];
 
   form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]],

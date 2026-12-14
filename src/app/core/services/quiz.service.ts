@@ -44,10 +44,11 @@ export class QuizService {
     return this.loadQuizzes().pipe(map((quizzes) => quizzes.find((quiz) => quiz.id === id)));
   }
 
-  addQuiz(quiz: Quiz): void {
-    this.quizzesState.update((quizzes) => this.mergeById(quizzes, [quiz]));
-    this.writeCreatedQuizzes(this.quizzesState());
-  }
+ addQuiz(quiz: Quiz): void {
+  const crees = this.mergeById(this.readCreatedQuizzes(), [quiz]);
+  this.writeCreatedQuizzes(crees);
+  this.quizzesState.update((liste) => this.mergeById(liste, [quiz]));
+}
 
   private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {
     const byId = new Map(base.map((quiz) => [quiz.id, quiz]));

@@ -9,7 +9,7 @@
       <div class="chrono" [class.chrono--urgent]="tempsRestant() <= 5">
         <div class="chrono__barre" [style.width.%]="pourcentageTemps()"></div>
       </div>
-      <p class="chrono__texte">⏱ {{ tempsRestant() }} s</p>
+      <p class="chrono__texte">⏱ {{ tempsRestant() }} {{ textes.secondes }}</p>
 
       <h2 class="quiz__question">{{ q.texte }}</h2>
 

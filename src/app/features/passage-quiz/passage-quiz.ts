@@ -9,10 +9,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { TimerService } from '../../core/services/timer.service';
-import { Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
+import { QuizService } from '../../core/services/quiz.service';
+import { I18nService } from '../../core/services/i18n.service';
+import { Quiz, Question, Reponse, Resultat, Texte } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
 const TEMPS_PAR_QUESTION = 20;      // seconds
@@ -30,28 +32,34 @@ export class PassageQuiz implements OnInit {
   // ---- Injected tools ----
   private readonly timer = inject(TimerService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly quizService = inject(QuizService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly i18n = inject(I18nService);
 
-  // ---- INTEGRATION POINT 1: the quiz ----
-  // For now: a sample quiz. Later: load it with the team's QuizService
-  // (for example from the route parameter /quiz/:id).
-  readonly quiz = input<Quiz>(QUIZ_EXEMPLE);
+  // ---- The quiz: loaded from the route /quiz/:id ----
+  readonly quizEntree = input<Quiz>(QUIZ_EXEMPLE);
+  private readonly quizCharge = signal<Quiz | null>(null);
+  readonly quiz = computed<Quiz>(() => this.quizCharge() ?? this.quizEntree());
 
-  // ---- INTEGRATION POINT 2: texts ----
-  // For now: French texts here. Later: replace with the team's i18n service keys.
-  readonly textes = {
-    question: 'Question',
-    score: 'Score',
-    suivant: 'Suivant',
-    terminer: 'Terminer',
-    correct: 'Bonne réponse !',
-    faux: 'Mauvaise réponse.',
-    tempsEcoule: 'Temps écoulé !',
-    termine: 'Quiz terminé',
-    reussite: 'Taux de réussite',
-    rejouer: 'Rejouer',
-    voirResultats: 'Voir les résultats',
-  };
+  // ---- Texts (translated with the team's I18nService) ----
+  get textes() {
+    const t = (cle: string) => this.i18n.t(cle);
+    return {
+      question: t('quiz.question'),
+      score: t('quiz.score'),
+      suivant: t('quiz.suivant'),
+      terminer: t('quiz.terminer'),
+      correct: t('quiz.correct'),
+      faux: t('quiz.faux'),
+      tempsEcoule: t('quiz.temps_ecoule'),
+      termine: t('quiz.termine'),
+      reussite: t('quiz.reussite'),
+      rejouer: t('quiz.rejouer'),
+      voirResultats: t('quiz.voir_resultats'),
+      secondes: t('quiz.secondes'),
+    };
+  }
   readonly lettres = ['A', 'B', 'C', 'D'];
 
   // ---- State (signals) ----
@@ -62,7 +70,16 @@ export class PassageQuiz implements OnInit {
   readonly termine = signal(false);
 
   // ---- Derived values (computed) ----
-  readonly questionCourante = computed(() => this.quiz().questions[this.indexCourant()]);
+  // The current question, already translated into the active language
+  readonly questionCourante = computed<Question>(() => {
+    const q = this.quiz().questions[this.indexCourant()];
+    return {
+      ...q,
+      texte: this.traduire(q.texte),
+      choix: q.choix.map((c) => this.traduire(c)),
+    };
+  });
+  readonly titreAffiche = computed(() => this.traduire(this.quiz().titre));
   readonly total = computed(() => this.quiz().questions.length);
   readonly score = computed(() => this.reponses().filter((r) => r.correcte).length);
   readonly estDerniere = computed(() => this.indexCourant() === this.total() - 1);
@@ -77,26 +94,45 @@ export class PassageQuiz implements OnInit {
   private prochaineQuestionTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    // effect(): runs again whenever a signal it reads changes.
-    // Here it reads timer.expire(): when time runs out, we handle it.
+    // effect(): when time runs out, we handle it.
     effect(() => {
       if (this.timer.expire()) {
-        // untracked: don't let this effect depend on the signals used inside
         untracked(() => this.gererTempsEcoule());
       }
     });
 
-    // Cleanup when the component is destroyed (the timer cleans itself)
     this.destroyRef.onDestroy(() => this.annulerProchaineQuestion());
   }
 
   ngOnInit(): void {
-    this.timer.demarrer(TEMPS_PAR_QUESTION);
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+
+    // No id in the route (standalone use): play the sample quiz
+    if (!id) {
+      this.timer.demarrer(TEMPS_PAR_QUESTION);
+      return;
+    }
+
+    this.quizService.loadQuizById(id).subscribe((quiz) => {
+      if (!quiz) {
+        this.router.navigate(['/catalogue']);
+        return;
+      }
+      this.quizCharge.set(quiz);
+      this.timer.demarrer(TEMPS_PAR_QUESTION);
+    });
+  }
+
+  // Translates a text ({fr, ar, en} or a simple string) into the active language
+  private traduire(valeur: Texte): string {
+    if (typeof valeur === 'string') return valeur;
+    const lang = String(this.i18n.langue()) as 'fr' | 'ar' | 'en';
+    return valeur[lang] ?? valeur.fr;
   }
 
   // The player clicks an answer
   choisir(index: number): void {
-    if (this.aRepondu() || this.termine()) return; // only one answer per question
+    if (this.aRepondu() || this.termine()) return;
     this.timer.arreter();
     this.enregistrer(index);
   }
@@ -108,7 +144,7 @@ export class PassageQuiz implements OnInit {
     this.prochaineQuestionTimeout = setTimeout(() => this.suivant(), DELAI_APRES_EXPIRATION);
   }
 
-  // Saves the answer once. Score is computed from this list, so it can't be counted twice.
+  // Saves the answer once. Score is computed from this list.
   private enregistrer(index: number | null): void {
     const question = this.questionCourante();
     const correcte = index !== null && index === question.bonneReponse;
@@ -122,7 +158,7 @@ export class PassageQuiz implements OnInit {
   }
 
   suivant(): void {
-    if (!this.aRepondu()) return; // can't skip without answering
+    if (!this.aRepondu()) return;
     this.annulerProchaineQuestion();
 
     if (this.estDerniere()) {
@@ -150,14 +186,11 @@ export class PassageQuiz implements OnInit {
     this.timer.demarrer(TEMPS_PAR_QUESTION);
   }
 
-  // ---- INTEGRATION POINT 3: send the result to the Results page ----
+  // Send the result to the Results page
   voirResultats(): void {
     const resultat: Resultat = {
       quizId: this.quiz().id,
-      quizTitre: typeof this.quiz().titre === 'string'
-  ? (this.quiz().titre as string)
-  : (this.quiz().titre as { fr: string }).fr,
-      // pseudo: to be added if the pseudo step is built before the quiz
+      quizTitre: this.traduire(this.quiz().titre),
       score: this.score(),
       total: this.total(),
       tauxReussite: this.tauxReussite(),
@@ -165,8 +198,6 @@ export class PassageQuiz implements OnInit {
       date: new Date().toISOString(),
     };
 
-    // TEMPORARY: route name and way of passing data must match the team's
-    // ResultsComponent / QuizService. Adapt this line when you see their code.
     this.router.navigate(['/resultats'], { state: { resultat } });
   }
 
