@@ -34,7 +34,6 @@
         <p class="quiz__compteur" aria-live="polite">
           {{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}
         </p>
-        <span>{{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}</span>
       </header>
 
       @if (quiz().passage; as passage) {
@@ -61,10 +60,6 @@
             <button
               type="button"
               class="choix__bouton"
-              [class.choix__bouton--correct]="false"
-              [class.choix__bouton--faux]="
-                aRepondu() && $index === choixSelectionne() && $index !== q.bonneReponse
-              "
               [disabled]="aRepondu()"
               (click)="choisir($index)"
             >
@@ -89,6 +84,6 @@
         <button type="button" class="bouton" (click)="voirResultats()">{{ textes.terminer }}</button>
         <button type="button" class="bouton bouton--secondaire" (click)="retourCatalogue()">{{ textes.retourCatalogue }}</button>
       </div>
-    </section>
+    </div>
   }
-</section>
+</main>
