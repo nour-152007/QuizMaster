@@ -1,8 +1,17 @@
 <header class="bar">
-  <a class="brand" routerLink="/" aria-label="QuizMaster">QuizMaster</a>
+  <a class="brand" routerLink="/" aria-label="QuizMaster">
+    <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <rect x="2" y="2" width="36" height="36" rx="11" fill="#70d6c3" />
+      <path d="M20 9a10 10 0 1 0 6.2 17.85L31 32l2-2-4.8-5.2A10 10 0 0 0 20 9Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Z" fill="#14213d" />
+    </svg>
+    <span>QuizMaster</span>
+  </a>
   <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
     <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
   </nav>
+  <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-pressed]="darkMode" [attr.aria-label]="darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'">
+    {{ darkMode ? '☀️' : '🌙' }}
+  </button>
   <app-langue-selector />
 </header>
