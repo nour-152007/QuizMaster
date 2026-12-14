@@ -10,9 +10,10 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 import { TimerService } from '../../core/services/timer.service';
-import { Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
+import { ModeEvaluation, Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
 const TEMPS_PAR_QUESTION = 20;      // seconds
@@ -30,6 +31,7 @@ export class PassageQuiz implements OnInit {
   // ---- Injected tools ----
   private readonly timer = inject(TimerService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   // ---- INTEGRATION POINT 1: the quiz ----
@@ -60,6 +62,8 @@ export class PassageQuiz implements OnInit {
   readonly aRepondu = signal(false);
   readonly reponses = signal<Reponse[]>([]);
   readonly termine = signal(false);
+  readonly modeExamen = signal(false);
+  private readonly evaluationId = crypto.randomUUID();
 
   // ---- Derived values (computed) ----
   readonly questionCourante = computed(() => this.quiz().questions[this.indexCourant()]);
@@ -91,8 +95,20 @@ export class PassageQuiz implements OnInit {
   }
 
   ngOnInit(): void {
+    this.modeExamen.set(this.route.snapshot.queryParamMap.get('mode') === 'examen');
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+      this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', this.onVisibilityChange));
+    }
     this.timer.demarrer(TEMPS_PAR_QUESTION);
   }
+
+  private readonly onVisibilityChange = (): void => {
+    if (!this.modeExamen() || document.visibilityState !== 'hidden' || this.termine()) return;
+    if (!this.aRepondu()) this.enregistrer(null);
+    this.timer.arreter();
+    this.prochaineQuestionTimeout = setTimeout(() => this.suivant(), 0);
+  };
 
   // The player clicks an answer
   choisir(index: number): void {
@@ -154,6 +170,8 @@ export class PassageQuiz implements OnInit {
   voirResultats(): void {
     const resultat: Resultat = {
       quizId: this.quiz().id,
+      evaluationId: this.evaluationId,
+      mode: this.modeExamen() ? 'examen' : 'test',
       quizTitre: this.quiz().titre,
       // pseudo: to be added if the pseudo step is built before the quiz
       score: this.score(),
@@ -166,6 +184,10 @@ export class PassageQuiz implements OnInit {
     // TEMPORARY: route name and way of passing data must match the team's
     // ResultsComponent / QuizService. Adapt this line when you see their code.
     this.router.navigate(['/resultats'], { state: { resultat } });
+  }
+
+  indexOfQuestion(questionId: number): number {
+    return this.quiz().questions.findIndex((question) => question.id === questionId);
   }
 
   private annulerProchaineQuestion(): void {

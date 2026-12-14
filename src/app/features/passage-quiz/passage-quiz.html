@@ -3,7 +3,7 @@
     @if (questionCourante(); as q) {
       <header class="quiz__entete">
         <span>{{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}</span>
-        <span class="quiz__score">{{ textes.score }} : {{ score() }}</span>
+        @if (!modeExamen()) { <span class="quiz__score">{{ textes.score }} : {{ score() }}</span> }
       </header>
 
       <div class="chrono" [class.chrono--urgent]="tempsRestant() <= 5">
@@ -19,7 +19,7 @@
             <button
               type="button"
               class="choix__bouton"
-              [class.choix__bouton--correct]="aRepondu() && $index === q.bonneReponse"
+              [class.choix__bouton--correct]="!modeExamen() && aRepondu() && $index === q.bonneReponse"
               [class.choix__bouton--faux]="
                 aRepondu() && $index === choixSelectionne() && $index !== q.bonneReponse
               "
@@ -33,7 +33,7 @@
         }
       </ul>
 
-      @if (aRepondu()) {
+      @if (aRepondu() && !modeExamen()) {
         <p class="feedback">
           @if (choixSelectionne() === null) {
             {{ textes.tempsEcoule }}
@@ -47,13 +47,16 @@
         <button type="button" class="bouton" (click)="suivant()">
           {{ estDerniere() ? textes.terminer : textes.suivant }}
         </button>
+        <p class="feedback__explication">{{ q.explication || 'La bonne réponse est : ' + q.choix[q.bonneReponse] }}</p>
       }
+      @if (aRepondu() && modeExamen()) { <button type="button" class="bouton" (click)="suivant()">{{ estDerniere() ? 'Soumettre l’examen' : textes.suivant }}</button> }
     }
   } @else {
     <div class="final">
       <h2>{{ textes.termine }}</h2>
       <p class="final__score">{{ score() }} / {{ total() }}</p>
       <p>{{ textes.reussite }} : {{ tauxReussite() }} %</p>
+      @if (modeExamen()) { <h3>Correction après soumission</h3><ol>@for (reponse of reponses(); track reponse.questionId) { <li>{{ quiz().questions[indexOfQuestion(reponse.questionId)]?.texte }} — {{ reponse.correcte ? 'Correct' : 'À revoir' }}. {{ quiz().questions[indexOfQuestion(reponse.questionId)]?.explication }}</li> }</ol> }
 
       <div class="final__actions">
         <button type="button" class="bouton bouton--secondaire" (click)="rejouer()">
