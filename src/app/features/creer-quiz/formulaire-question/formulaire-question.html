@@ -1,33 +1,16 @@
 <fieldset [formGroup]="question()">
   <legend>Question {{ numero() }}</legend>
-
-  <input formControlName="enonce" placeholder="Énoncé">
-  @if (enonce.touched && enonce.invalid) {
-    <p class="erreur">L'énoncé est obligatoire.</p>
-  }
-
-  <div formArrayName="choix">
-    @for (c of choix.controls; track c) {
-      <input [formControlName]="$index" placeholder="Choix {{ $index + 1 }}">
-    }
+  <label [for]="'prompt-' + numero()">Question prompt</label>
+  <input [id]="'prompt-' + numero()" formControlName="enonce" placeholder="Enter the question">
+  @if (enonce.touched && enonce.invalid) {<p class="erreur">Enter the question prompt.</p>}
+  <div formArrayName="choix" class="choices">
+    @for (choice of choix.controls; track choice; let i = $index) {<label [for]="'choice-' + numero() + '-' + i">Answer {{ i + 1 }}<input [id]="'choice-' + numero() + '-' + i" [formControlName]="i" placeholder="Enter an answer"></label>}
   </div>
-  @if (choixIncomplets) {
-    <p class="erreur">Les 4 choix doivent être remplis.</p>
-  }
-  @if (choixDupliques) {
-    <p class="erreur">Les 4 choix doivent être différents.</p>
-  }
-
-  <p>Bonne réponse :</p>
-  @for (c of choix.controls; track c) {
-    <label>
-      <input type="radio" formControlName="bonneReponse" [value]="$index">
-      {{ $index + 1 }}
-    </label>
-  }
-  @if (bonneReponse.touched && bonneReponse.invalid) {
-    <p class="erreur">Choisis la bonne réponse.</p>
-  }
-
-  <button type="button" (click)="supprimer.emit()">Supprimer</button>
+  @if (choixIncomplets) {<p class="erreur">Fill in all four answers.</p>}
+  @if (choixDupliques) {<p class="erreur">Answers must be different.</p>}
+  <fieldset class="correct-answer"><legend>Select the correct answer</legend>
+    @for (choice of choix.controls; track choice; let i = $index) {<label><input type="radio" formControlName="bonneReponse" [value]="i"> Answer {{ i + 1 }}</label>}
+  </fieldset>
+  @if (bonneReponse.touched && bonneReponse.invalid) {<p class="erreur">Select the correct answer.</p>}
+  <button type="button" class="remove" (click)="supprimer.emit()">Remove question</button>
 </fieldset>

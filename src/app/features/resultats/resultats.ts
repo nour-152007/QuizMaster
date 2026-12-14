@@ -1,24 +1,31 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/services/i18n.service';
+import { LEVELS, Level } from '../../core/services/progress.service';
 import { Resultat } from '../../shared/models/quiz.model';
+import { QuizService } from '../../core/services/quiz.service';
 
-@Component({
-  selector: 'app-resultats',
-  standalone: true,
-  imports: [RouterLink],
-  template: `<section class="results" aria-labelledby="results-title"><h1 id="results-title">{{ i18n.translate('resultats.title') }}</h1>@if (resultat(); as result) {<h2>{{ result.quizTitre }}</h2><p class="score">{{ result.score }} / {{ result.total }}</p><p>{{ i18n.translate('resultats.rate') }} : {{ result.tauxReussite }} %</p>} @else {<p>{{ i18n.translate('resultats.missing') }}</p>}<a routerLink="/catalogue">{{ i18n.translate('resultats.back') }}</a></section>`,
-  styles: `:host{display:block;padding:2rem 1rem}.results{max-width:42rem;margin:auto;padding:2rem;border:1px solid #dce3ef;border-radius:1rem;text-align:center;background:#fff}.score{font-size:2.5rem;font-weight:800;color:#2458a6}`,
-})
+interface ResultView { resultat: Resultat | null; level: Level; nextLevel: Level | null; totalXp: number; levelProgress: number; levelledUp: boolean; }
+
+@Component({ selector: 'app-resultats', imports: [RouterLink], template: `<section class="results" aria-labelledby="results-title"><p class="eyebrow">QUIZ COMPLETE</p><h1 id="results-title">Your results</h1>@if (view().resultat; as result) {<h2>{{ result.quizTitre }}</h2><div class="score-ring" [style.--score]="result.tauxReussite + '%'" role="img" [attr.aria-label]="result.tauxReussite + ' percent correct'"><strong>{{ result.tauxReussite }}%</strong><span>score</span></div><div class="stats"><article><strong>{{ result.score }}</strong><span>Correct answers</span></article><article><strong>{{ result.total - result.score }}</strong><span>Incorrect answers</span></article><article><strong>+{{ result.xpEarned ?? 0 }}</strong><span>XP earned</span></article></div>@if (view().levelledUp) {<div class="level-up" role="status"><span aria-hidden="true">âœ¦</span><div><strong>Level up!</strong><p>You reached Level {{ view().level.level }} Â· {{ view().level.name }}</p></div></div>}<section class="level-panel"><div class="level-name"><span class="level-icon">{{ view().level.level }}</span><div><strong>Level {{ view().level.level }} Â· {{ view().level.name }}</strong><span>{{ view().totalXp }} total XP</span></div></div><div class="track" role="progressbar" aria-label="Progress to next level" [attr.aria-valuenow]="view().levelProgress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="view().levelProgress"></span></div>@if (view().nextLevel; as next) {<p>{{ next.xp - view().totalXp }} XP to Level {{ next.level }} Â· {{ next.name }}</p>} @else {<p>Highest level reached.</p>}</section><p class="feedback">{{ result.tauxReussite >= 90 ? 'Outstanding work. You mastered this quiz.' : result.tauxReussite >= 70 ? 'Great work. Keep up your progress.' : result.tauxReussite >= 50 ? 'Good effort. A little more practice will help.' : 'Every attempt is a chance to learn. Keep going.' }}</p><details><summary>Review answers</summary>@if (reviewItems().length) {<ol class="answers">@for (item of reviewItems(); track item.question.id; let i = $index) {<li><strong>{{ i + 1 }}. {{ item.question.texte }}</strong><p>Your answer: {{ item.response?.choixIndex === null || item.response?.choixIndex === undefined ? 'No answer' : item.question.choix[item.response.choixIndex] }}</p><p>Correct answer: {{ item.question.choix[item.question.bonneReponse] }}</p></li>}</ol>} @else {<p>{{ result.score }} of {{ result.total }} answers were correct.</p>}</details><div class="actions"><a class="primary" routerLink="/student">Return to dashboard</a><a class="secondary" routerLink="/catalogue">Browse quizzes</a></div>} @else {<p>{{ i18n.translate('resultats.missing') }}</p><a class="secondary" routerLink="/catalogue">{{ i18n.translate('resultats.back') }}</a>}</section>`, styles: `:host{display:block;min-height:calc(100vh - 4rem);padding:2rem 1rem;background:var(--qm-bg)}.results{max-width:700px;margin:0 auto;padding:clamp(1.4rem,5vw,2.5rem);background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:1.25rem;box-shadow:var(--qm-shadow);text-align:center}.eyebrow{color:var(--qm-brand);font-size:.78rem;font-weight:800;letter-spacing:.12em}.results h1{font-size:2.3rem;margin:.3rem 0}.results h2{font-size:1.2rem;color:var(--qm-muted)}.score-ring{display:flex;width:10rem;height:10rem;margin:1.5rem auto;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(closest-side,#fff 82%,transparent 84%),conic-gradient(#2e8b68 var(--score),#e5ebf3 0)}.score-ring strong{font-size:2.3rem}.score-ring span{color:var(--qm-muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.stats article{padding:1rem .5rem;border:1px solid var(--qm-border);border-radius:.8rem}.stats strong,.stats span{display:block}.stats strong{font-size:1.5rem;color:var(--qm-brand)}.stats span{font-size:.85rem;color:var(--qm-muted)}.level-panel{margin-top:1.5rem;padding:1rem;text-align:left;background:#f7f9fc;border-radius:.8rem}.level-name{display:flex;align-items:center;gap:.8rem}.level-name strong,.level-name span:last-child{display:block}.level-name span:last-child{color:var(--qm-muted);font-size:.85rem}.level-icon{display:grid;width:2.7rem;height:2.7rem;place-items:center;border-radius:50%;background:#e8efff;color:var(--qm-brand);font-weight:800}.track{height:.7rem;margin:1rem 0 .4rem;overflow:hidden;background:#e1e8f2;border-radius:99px}.track span{display:block;height:100%;background:linear-gradient(90deg,#2457a7,#67a4f4);border-radius:inherit}.level-panel p{margin:.4rem 0;color:var(--qm-muted);font-size:.9rem}.level-up{display:flex;justify-content:center;align-items:center;gap:.7rem;margin:1rem 0;padding:.8rem;background:#fff4d8;border:1px solid #ebce7b;border-radius:.8rem;animation:reveal .5s ease-out}.level-up>span{color:#a36a00;font-size:1.6rem}.level-up p{margin:.15rem 0}.feedback{color:var(--qm-muted);margin:1.5rem 0}.results details{padding:1rem;text-align:left;border-top:1px solid var(--qm-border);border-bottom:1px solid var(--qm-border)}summary{cursor:pointer;font-weight:700}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:1.5rem}.primary,.secondary{display:inline-block;padding:.75rem 1rem;border-radius:.6rem;text-decoration:none;font-weight:700}.primary{background:var(--qm-brand);color:white}.secondary{background:#edf3ff;color:var(--qm-brand)}@keyframes reveal{from{transform:translateY(5px);opacity:.65}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.level-up{animation:none}}@media(max-width:500px){.stats{gap:.35rem}.stats article{padding:.75rem .25rem}.stats span{font-size:.75rem}.results h1{font-size:1.8rem}}:focus-visible{outline:3px solid #bd7900;outline-offset:3px}` })
 export class Resultats {
   readonly i18n = inject(I18nService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  readonly resultat = signal<Resultat | null>(this.readResult());
+  private readonly quizzes = inject(QuizService);
+  readonly view = signal<ResultView>(this.readView());
+  readonly reviewItems = computed(() => {
+    const result = this.view().resultat;
+    const quiz = result ? this.quizzes.getQuizById(result.quizId) : undefined;
+    return quiz ? quiz.questions.map((question, index) => ({ question, response: result?.reponses[index] })) : [];
+  });
+  readonly correct = computed(() => this.view().resultat?.score ?? 0);
 
-  private readResult(): Resultat | null {
-    if (!this.isBrowser) return null;
-    const value: unknown = window.history.state?.resultat;
-    return value && typeof value === 'object' ? value as Resultat : null;
+  private readView(): ResultView {
+    if (!this.isBrowser) return { resultat: null, level: LEVELS[0], nextLevel: LEVELS[1], totalXp: 0, levelProgress: 0, levelledUp: false };
+    const state: unknown = window.history.state;
+    if (!state || typeof state !== 'object') return { resultat: null, level: LEVELS[0], nextLevel: LEVELS[1], totalXp: 0, levelProgress: 0, levelledUp: false };
+    const value = state as Partial<ResultView>;
+    return { resultat: value.resultat ?? null, level: value.level ?? LEVELS[0], nextLevel: value.nextLevel ?? LEVELS[1], totalXp: value.totalXp ?? 0, levelProgress: value.levelProgress ?? 0, levelledUp: value.levelledUp ?? false };
   }
 }

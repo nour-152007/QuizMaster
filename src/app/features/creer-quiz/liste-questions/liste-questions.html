@@ -1,7 +1,2 @@
-@for (q of questions().controls; track q) {
-  <app-formulaire-question
-    [question]="q"
-    [numero]="$index + 1"
-    (supprimer)="supprimer.emit($index)" />
-}
-<button type="button" (click)="ajouter.emit()">Ajouter une question</button>
+@for (question of questions().controls; track question) {<app-formulaire-question [question]="question" [numero]="$index + 1" (supprimer)="supprimer.emit($index)" />}
+<button class="add" type="button" (click)="ajouter.emit()">Add a question</button>

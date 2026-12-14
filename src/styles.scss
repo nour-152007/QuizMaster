@@ -1,1 +1,26 @@
-/* You can add global styles to this file, and also import other style files */
+/* QuizMaster design tokens and shared typography */
+:root {
+  color-scheme: light;
+  --qm-ink: #17243b;
+  --qm-muted: #52627a;
+  --qm-brand: #2457a7;
+  --qm-brand-dark: #173f78;
+  --qm-bg: #f3f6fb;
+  --qm-surface: #fff;
+  --qm-border: #d6deeb;
+  --qm-radius: 1rem;
+  --qm-shadow: 0 10px 30px rgb(23 36 59 / 7%);
+  --qm-space: 1rem;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--qm-ink);
+  background: var(--qm-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { min-width: 320px; margin: 0; font-family: inherit; font-size: 1rem; line-height: 1.55; }
+button, input, select, textarea { font: inherit; }
+a { color: var(--qm-brand); }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.025em; }
+:focus-visible { outline: 3px solid #bd7900; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

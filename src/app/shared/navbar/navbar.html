@@ -3,6 +3,14 @@
   <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
     <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
+    @if (auth.profile(); as user) {
+      <a [routerLink]="user.role === 'teacher' ? '/teacher' : '/student'">Dashboard</a>
+      @if (user.role === 'teacher') { <a routerLink="/creer">Create Quiz</a> }
+      <a routerLink="/profile">{{ user.name }}</a>
+      <button type="button" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a><a routerLink="/signup">Sign up</a>
+    }
   </nav>
   <app-langue-selector />
 </header>

@@ -1,5 +1,11 @@
 # QuizMaster
 
+## Account features
+
+The login, registration, profile, dashboard, and progression screens are a **local browser prototype**. Accounts, quiz attempts, XP, and quiz drafts are stored in `localStorage`; the app has no server, database, email delivery, or approval console. Browser storage and client side route guards are editable by the user, so this prototype must not be used to protect private data, claim authoritative XP, or grant real teacher privileges. Production authentication and progression require a backend that hashes passwords with a unique salt, issues secure sessions, validates roles and quiz submissions on every protected request, and stores attempt rewards in an atomic database transaction. It also needs an administrator workflow for teacher approval and password reset.
+
+Create a student account through **Sign up** to try the student dashboard. Teacher sign up is recorded as pending; this project currently has no approval workflow. Student XP rewards (20 XP for completion, score bonuses of 10/20/30 XP, and a 10 XP first completion bonus) and levels are computed from completed local attempts and are for demonstration only. The existing quiz catalog and Passage Quiz remain available. Teacher quiz creation saves drafts in the existing browser quiz store.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
 ## Development server

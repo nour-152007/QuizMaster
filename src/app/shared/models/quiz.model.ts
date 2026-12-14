@@ -13,6 +13,8 @@ export interface Quiz {
   categorie: string;
   difficulte: Difficulte;
   questions: Question[];
+  ownerId?: string;
+  published?: boolean;
 }
 
 // One answer given by the player
@@ -32,4 +34,6 @@ export interface Resultat {
   tauxReussite: number;     // percentage, 0 to 100
   reponses: Reponse[];
   date: string;             // ISO date
+  attemptId?: string;
+  xpEarned?: number;
 }

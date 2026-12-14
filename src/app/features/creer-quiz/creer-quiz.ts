@@ -1,8 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ListeQuestions } from './liste-questions/liste-questions';
 import { Difficulte, Quiz } from '../../shared/models/quiz.model';
-// TODO: décommenter quand le QuizService de Nour sera disponible
+import { QuizService } from '../../core/services/quiz.service';
+import { AuthService } from '../../core/services/auth.service';
+// TODO: dÃ©commenter quand le QuizService de Nour sera disponible
 // import { Router } from '@angular/router';
 // import { QuizService } from '../../core/services/quiz.service';
 
@@ -30,10 +33,13 @@ function choixDistincts(control: AbstractControl): ValidationErrors | null {
 })
 export class CreerQuiz {
   private fb = inject(FormBuilder);
+  private readonly quizService = inject(QuizService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   // private quizService = inject(QuizService);
   // private router = inject(Router);
 
-  categories = ['Informatique', 'Mathématiques', 'Sciences', 'Histoire', 'Géographie', 'Culture générale'];
+  categories = ['Computing', 'Mathematics', 'Science', 'History', 'Geography', 'General knowledge'];
 
   form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]],
@@ -85,6 +91,8 @@ export class CreerQuiz {
       titre: (v.titre ?? '').trim(),
       categorie: v.categorie ?? '',
       difficulte: v.difficulte as Difficulte,
+      ownerId: this.auth.profile()?.id,
+      published: false,
       questions: v.questions.map((q, i) => ({
         id: i + 1,
         texte: q['enonce'],
@@ -93,7 +101,8 @@ export class CreerQuiz {
       })),
     };
 
-    // TODO: this.quizService.ajouterQuiz(quiz); puis this.router.navigate(['/catalogue']);
-    console.log('Quiz prêt à enregistrer :', quiz);
+    this.quizService.addQuiz(quiz);
+    void this.router.navigate(['/teacher']);
+    console.log('Quiz prÃªt Ã  enregistrer :', quiz);
   }
 }

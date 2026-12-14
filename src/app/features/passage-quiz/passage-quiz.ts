@@ -12,6 +12,7 @@ import {
 import { Router } from '@angular/router';
 
 import { TimerService } from '../../core/services/timer.service';
+import { ProgressService } from '../../core/services/progress.service';
 import { Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
@@ -35,6 +36,7 @@ type QuizDePassage = Omit<Quiz, 'questions'> & {
 export class PassageQuiz implements OnInit {
   private readonly timer = inject(TimerService);
   private readonly router = inject(Router);
+  private readonly progress = inject(ProgressService);
   private readonly destroyRef = inject(DestroyRef);
 
   // Accepts the shared Quiz model while allowing this feature's optional passage text.
@@ -43,19 +45,19 @@ export class PassageQuiz implements OnInit {
   readonly textes = {
     question: 'Question',
     score: 'Score',
-    suivant: 'Suivant',
-    terminer: 'Voir les résultats',
-    correct: 'Bonne réponse !',
-    faux: 'Mauvaise réponse.',
-    tempsEcoule: 'Temps écoulé !',
-    termine: 'Résultats du quiz',
-    reussite: 'Taux de réussite',
-    rejouer: 'Rejouer',
-    retourCatalogue: 'Retour au catalogue',
-    passage: 'Texte à lire',
-    recapitulatif: 'Récapitulatif des réponses',
-    sansReponse: 'Aucune réponse',
-    reponseCorrecte: 'Réponse correcte',
+    suivant: 'Next',
+    terminer: 'View results',
+    correct: 'Correct!',
+    faux: 'Incorrect.',
+    tempsEcoule: 'Time is up!',
+    termine: 'Quiz results',
+    reussite: 'Score',
+    rejouer: 'Try again',
+    retourCatalogue: 'Back to quizzes',
+    passage: 'Reading passage',
+    recapitulatif: 'Answer review',
+    sansReponse: 'No answer',
+    reponseCorrecte: 'Correct answer',
   };
   readonly lettres = ['A', 'B', 'C', 'D'];
 
@@ -68,6 +70,7 @@ export class PassageQuiz implements OnInit {
   readonly pseudo = signal('');
   readonly pseudoInvalide = signal(false);
   readonly quizCommence = signal(false);
+  private readonly attemptId = crypto.randomUUID();
 
   readonly questionCourante = computed(() => this.quiz().questions[this.indexCourant()]);
   readonly total = computed(() => this.quiz().questions.length);
@@ -158,6 +161,7 @@ export class PassageQuiz implements OnInit {
   }
 
   voirResultats(): void {
+    const previousLevel = this.progress.level();
     const resultat: Resultat = {
       quizId: this.quiz().id,
       quizTitre: this.quiz().titre,
@@ -167,9 +171,11 @@ export class PassageQuiz implements OnInit {
       tauxReussite: this.tauxReussite(),
       reponses: this.reponses(),
       date: new Date().toISOString(),
+      attemptId: this.attemptId,
     };
-
-    void this.router.navigate(['/resultats'], { state: { resultat } });
+    const rewarded = this.progress.record(resultat, this.attemptId);
+    const level = this.progress.level();
+    void this.router.navigate(['/resultats'], { state: { resultat: { ...resultat, xpEarned: rewarded?.xpEarned ?? 0 }, level, nextLevel: this.progress.nextLevel(), totalXp: this.progress.totalXp(), levelProgress: this.progress.levelProgress(), levelledUp: level.level > previousLevel.level } });
   }
 
   private gererTempsEcoule(): void {

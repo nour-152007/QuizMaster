@@ -51,6 +51,18 @@ export class QuizService {
     this.writeCreatedQuizzes(savedQuizzes);
   }
 
+  updateQuiz(quiz: Quiz): void {
+    const quizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
+    this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
+    this.writeCreatedQuizzes(quizzes);
+  }
+
+  deleteQuiz(id: number): void {
+    const quizzes = this.readCreatedQuizzes().filter((quiz) => quiz.id !== id);
+    this.quizzesState.update((current) => current.filter((quiz) => quiz.id !== id));
+    this.writeCreatedQuizzes(quizzes);
+  }
+
   private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {
     const byId = new Map(base.map((quiz) => [quiz.id, quiz]));
     for (const quiz of extras) byId.set(quiz.id, quiz);

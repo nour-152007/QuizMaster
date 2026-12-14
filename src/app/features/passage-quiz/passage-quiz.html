@@ -1,11 +1,11 @@
 <main class="quiz" aria-labelledby="quiz-title">
   @if (!quizCommence()) {
     <section class="pseudo" aria-labelledby="quiz-title">
-      <p class="quiz__sur-titre">Lecture et compréhension</p>
+      <p class="quiz__sur-titre">Reading comprehension</p>
       <h1 id="quiz-title">{{ quiz().titre }}</h1>
-      <p class="pseudo__intro">Saisissez votre pseudo avant de commencer le quiz.</p>
+      <p class="pseudo__intro">Enter your name to begin the quiz.</p>
       <form class="pseudo__form" (submit)="commencer($event)">
-        <label for="pseudo">Pseudo</label>
+        <label for="pseudo">Your name</label>
         <input
           #pseudoInput
           id="pseudo"
@@ -19,16 +19,16 @@
           (input)="pseudoSaisie.set(pseudoInput.value); pseudoInvalide.set(false)"
         />
         @if (pseudoInvalide()) {
-          <p id="pseudo-error" class="pseudo__erreur" role="alert">Veuillez saisir un pseudo.</p>
+          <p id="pseudo-error" class="pseudo__erreur" role="alert">Enter your name to continue.</p>
         }
-        <button class="bouton" type="submit">Commencer</button>
+        <button class="bouton" type="submit">Start quiz</button>
       </form>
     </section>
   } @else if (!termine()) {
     @if (questionCourante(); as q) {
       <header class="quiz__entete">
         <div>
-          <p class="quiz__sur-titre">Lecture et compréhension</p>
+          <p class="quiz__sur-titre">Reading comprehension</p>
           <h1 id="quiz-title">{{ quiz().titre }}</h1>
         </div>
         <p class="quiz__compteur" aria-live="polite">
@@ -47,7 +47,7 @@
 
       <div class="progression" role="progressbar" [attr.aria-valuenow]="indexCourant() + 1"
         [attr.aria-valuemin]="1" [attr.aria-valuemax]="total()"
-        [attr.aria-label]="'Progression : question ' + (indexCourant() + 1) + ' sur ' + total()">
+        [attr.aria-label]="'Question ' + (indexCourant() + 1) + ' of ' + total()">
         <div class="progression__barre" [style.width.%]="progression()"></div>
       </div>
 
@@ -55,7 +55,7 @@
         <div class="question__meta">
           <span>{{ textes.score }} : {{ score() }}</span>
           <span class="chrono" [class.chrono--urgent]="tempsRestant() <= 5" role="timer"
-            [attr.aria-label]="'Temps restant : ' + tempsRestant() + ' secondes'">
+            [attr.aria-label]="'Time remaining: ' + tempsRestant() + ' secondes'">
             {{ tempsRestant() }} s
           </span>
         </div>

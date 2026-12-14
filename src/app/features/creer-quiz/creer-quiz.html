@@ -1,41 +1,13 @@
-<h1>Créer un quiz</h1>
-
-<form [formGroup]="form" (ngSubmit)="enregistrer()">
-  <input formControlName="titre" placeholder="Titre">
-  @if (titre.touched && titre.invalid) {
-    <p class="erreur">
-      @if (titre.hasError('required')) {
-        Le titre est obligatoire.
-      } @else {
-        Le titre ne peut pas contenir que des espaces.
-      }
-    </p>
-  }
-
-  <select formControlName="categorie">
-    <option value="" disabled>Choisir une catégorie</option>
-    @for (c of categories; track c) {
-      <option [value]="c">{{ c }}</option>
-    }
-  </select>
-  @if (categorie.touched && categorie.invalid) {
-    <p class="erreur">Choisis une catégorie.</p>
-  }
-
-  <select formControlName="difficulte">
-    <option>Facile</option>
-    <option>Moyen</option>
-    <option>Difficile</option>
-  </select>
-
-  <app-liste-questions
-    [questions]="questions"
-    (ajouter)="ajouterQuestion()"
-    (supprimer)="supprimerQuestion($event)" />
-
-  @if (questions.hasError('minQuestions')) {
-    <p class="erreur">Il faut au moins 5 questions.</p>
-  }
-
-  <button type="submit">Enregistrer</button>
-</form>
+<section class="creator" aria-labelledby="create-title">
+  <header><p class="eyebrow">TEACHER TOOLS</p><h1 id="create-title">Create a quiz</h1><p>Build a quiz with at least five questions.</p></header>
+  <form [formGroup]="form" (ngSubmit)="enregistrer()">
+    <label for="quiz-title">Quiz title</label><input id="quiz-title" formControlName="titre" placeholder="For example, Introduction to science">
+    @if (titre.touched && titre.invalid) {<p class="erreur">Enter a valid quiz title.</p>}
+    <label for="quiz-category">Category</label><select id="quiz-category" formControlName="categorie"><option value="" disabled>Select a category</option>@for (c of categories; track c) {<option [value]="c">{{ c }}</option>}</select>
+    @if (categorie.touched && categorie.invalid) {<p class="erreur">Choose a category.</p>}
+    <label for="quiz-difficulty">Difficulty</label><select id="quiz-difficulty" formControlName="difficulte"><option value="Facile">Easy</option><option value="Moyen">Medium</option><option value="Difficile">Hard</option></select>
+    <app-liste-questions [questions]="questions" (ajouter)="ajouterQuestion()" (supprimer)="supprimerQuestion($event)" />
+    @if (questions.hasError('minQuestions')) {<p class="erreur">Add at least five questions.</p>}
+    <button class="submit" type="submit">Save quiz as draft</button>
+  </form>
+</section>
