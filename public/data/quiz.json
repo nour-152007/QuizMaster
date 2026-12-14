@@ -1,6 +1,49 @@
 [
+  { "id": 1, "titre": "Angular et TypeScript", "categorie": "Développement web", "difficulte": "Facile", "questions": [
+    { "id": 101, "texte": "Quelle fonctionnalité TypeScript définit un contrat pour la structure d’un objet ?", "choix": ["interface", "console", "décorateur", "module"], "bonneReponse": 0 },
+    { "id": 102, "texte": "Quelle commande lance le serveur de développement Angular ?", "choix": ["ng build", "ng serve", "ng test", "ng deploy"], "bonneReponse": 1 },
+    { "id": 103, "texte": "Quel décorateur déclare un composant Angular ?", "choix": ["@Injectable", "@Component", "@Router", "@Pipe"], "bonneReponse": 1 }
+  ] },
+  { "id": 2, "titre": "Bases de données et SQL", "categorie": "Bases de données", "difficulte": "Moyen", "questions": [
+    { "id": 201, "texte": "Qu’est-ce qui identifie de façon unique chaque ligne d’une table relationnelle ?", "choix": ["Clé primaire", "Classe CSS", "Tableau JSON", "Index HTML"], "bonneReponse": 0 },
+    { "id": 202, "texte": "Quelle commande SQL lit des données dans une table ?", "choix": ["SELECT", "INSERT", "UPDATE", "DROP"], "bonneReponse": 0 },
+    { "id": 203, "texte": "Quelle clause filtre les lignes dans une requête SQL ?", "choix": ["ORDER BY", "WHERE", "GROUP BY", "JOIN"], "bonneReponse": 1 }
+  ] },
+  { "id": 3, "titre": "Cybersécurité et réseaux", "categorie": "Sécurité", "difficulte": "Difficile", "questions": [
+    { "id": 301, "texte": "Quel protocole chiffre le trafic HTTP ?", "choix": ["FTP", "HTTPS", "Telnet", "SMTP"], "bonneReponse": 1 },
+    { "id": 302, "texte": "Quel mécanisme ajoute une preuve supplémentaire à la connexion ?", "choix": ["MFA", "CSS", "DNS", "DHCP"], "bonneReponse": 0 },
+    { "id": 303, "texte": "Quel protocole est recommandé pour une connexion distante sécurisée ?", "choix": ["Telnet", "FTP", "SSH", "HTTP"], "bonneReponse": 2 }
+  ] },
+  { "id": 4, "titre": "Calcul mental", "categorie": "Mathématiques", "difficulte": "Facile", "questions": [
+    { "id": 401, "texte": "Combien font 7 × 8 ?", "choix": ["54", "56", "58", "64"], "bonneReponse": 1 },
+    { "id": 402, "texte": "Quelle est la racine carrée de 144 ?", "choix": ["10", "11", "12", "14"], "bonneReponse": 2 },
+    { "id": 403, "texte": "Combien font 15 % de 200 ?", "choix": ["20", "25", "30", "35"], "bonneReponse": 2 },
+    { "id": 404, "texte": "Quelle est la valeur approchée de π ?", "choix": ["2,14", "3,14", "4,13", "3,41"], "bonneReponse": 1 },
+    { "id": 405, "texte": "Combien font 2 puissance 10 ?", "choix": ["512", "1000", "1024", "2048"], "bonneReponse": 2 }
+  ] },
+  { "id": 5, "titre": "Culture générale", "categorie": "Culture générale", "difficulte": "Facile", "questions": [
+    { "id": 501, "texte": "Quelle est la capitale du Maroc ?", "choix": ["Casablanca", "Rabat", "Marrakech", "Tanger"], "bonneReponse": 1 },
+    { "id": 502, "texte": "Quel est le plus grand océan du monde ?", "choix": ["Atlantique", "Indien", "Arctique", "Pacifique"], "bonneReponse": 3 },
+    { "id": 503, "texte": "Combien y a-t-il de continents ?", "choix": ["5", "6", "7", "8"], "bonneReponse": 2 },
+    { "id": 504, "texte": "Quelle planète est surnommée la planète rouge ?", "choix": ["Vénus", "Mars", "Jupiter", "Saturne"], "bonneReponse": 1 },
+    { "id": 505, "texte": "Combien de jours compte une année bissextile ?", "choix": ["364", "365", "366", "367"], "bonneReponse": 2 }
+  ] },
+  { "id": 6, "titre": "HTML et CSS", "categorie": "Développement web", "difficulte": "Facile", "questions": [
+    { "id": 601, "texte": "Quelle balise HTML crée un lien hypertexte ?", "choix": ["<a>", "<link>", "<href>", "<url>"], "bonneReponse": 0 },
+    { "id": 602, "texte": "Quelle propriété CSS change la couleur du texte ?", "choix": ["font-color", "text-style", "color", "background"], "bonneReponse": 2 },
+    { "id": 603, "texte": "Quelle balise définit le plus grand titre dans le corps d’une page ?", "choix": ["<h6>", "<h1>", "<head>", "<top>"], "bonneReponse": 1 },
+    { "id": 604, "texte": "Que signifie CSS ?", "choix": ["Cascading Style Sheets", "Creative Style System", "Computer Style Sheets", "Colorful Style Syntax"], "bonneReponse": 0 },
+    { "id": 605, "texte": "Quelle déclaration active la mise en page Flexbox ?", "choix": ["display: flex", "display: block", "position: flex", "float: flex"], "bonneReponse": 0 }
+  ] },
+  { "id": 7, "titre": "Réseaux et sécurité", "categorie": "Sécurité", "difficulte": "Moyen", "questions": [
+    { "id": 701, "texte": "Que signifie « IP » dans « adresse IP » ?", "choix": ["Internet Protocol", "Internal Port", "Instant Page", "Index Program"], "bonneReponse": 0 },
+    { "id": 702, "texte": "Quel port utilise HTTPS par défaut ?", "choix": ["21", "80", "443", "25"], "bonneReponse": 2 },
+    { "id": 703, "texte": "À quoi sert un pare-feu (firewall) ?", "choix": ["Accélérer le Wi-Fi", "Filtrer le trafic réseau", "Stocker des mots de passe", "Compresser des fichiers"], "bonneReponse": 1 },
+    { "id": 704, "texte": "Quel est un bon mot de passe ?", "choix": ["123456", "Ton prénom", "Long, unique et varié", "Ta date de naissance"], "bonneReponse": 2 },
+    { "id": 705, "texte": "Comment s’appelle l’attaque qui vole des identifiants avec un faux message ?", "choix": ["Le phishing", "Le formatage", "Le cache", "Le routage"], "bonneReponse": 0 }
+  ] },
   {
-    "id": 1,
+    "id": 8,
     "titre": "Angular avancé",
     "categorie": "Informatique",
     "difficulte": "Difficile",
@@ -14,7 +57,7 @@
     ]
   },
   {
-    "id": 2,
+    "id": 9,
     "titre": "Informatique : niveau expert",
     "categorie": "Informatique",
     "difficulte": "Difficile",
@@ -28,8 +71,8 @@
     ]
   },
   {
-    "id": 3,
-    "titre": "Culture générale",
+    "id": 10,
+    "titre": "Culture générale avancée",
     "categorie": "Culture générale",
     "difficulte": "Moyen",
     "questions": [

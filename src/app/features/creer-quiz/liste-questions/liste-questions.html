@@ -4,4 +4,4 @@
     [numero]="$index + 1"
     (supprimer)="supprimer.emit($index)" />
 }
-<button type="button" (click)="ajouter.emit()">Ajouter une question</button>
+<button type="button" (click)="ajouter.emit()">{{ i18n.t('creer.ajouter_question') }}</button>

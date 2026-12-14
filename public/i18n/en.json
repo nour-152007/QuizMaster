@@ -1,8 +1,75 @@
 {
+  "nav.accueil": "Home",
+  "nav.catalogue": "Catalogue",
+  "nav.creer": "Create",
+  "nav.theme": "Change theme",
+  "nav.langue": "Language",
+  "nav.menu": "Main navigation",
+  "nav.accueil_aria": "QuizMaster, home",
+
+  "accueil.surtitre": "Learn while having fun",
+  "accueil.titre": "Welcome to QuizMaster",
+  "accueil.sous_titre": "Pick a topic, answer the questions and test your knowledge.",
+  "accueil.bouton": "Discover the quizzes",
+
+  "catalogue.titre": "Quiz catalogue",
+  "catalogue.sous_titre": "Pick a quiz to get started.",
+  "catalogue.chargement": "Loading quizzes…",
+  "catalogue.erreur": "Could not load the quizzes.",
+  "catalogue.vide": "No quizzes available at the moment.",
+  "carte.difficulte": "Difficulty",
+  "carte.questions": "questions",
+  "carte.commencer": "Start the quiz",
+
+  "creer.logo_aria": "Quiz creation logo",
+  "creer.titre": "Create a quiz",
+  "creer.sous_titre": "Choose a title and a category, then write at least 5 questions.",
+  "creer.titre_quiz": "Quiz title",
+  "creer.titre_placeholder": "E.g. Angular basics",
+  "creer.err_titre_requis": "The title is required.",
+  "creer.err_titre_espaces": "The title cannot contain only spaces.",
+  "creer.categorie": "Category",
+  "creer.choisir_categorie": "Choose a category",
+  "creer.err_categorie": "Choose a category.",
+  "creer.difficulte": "Difficulty",
+  "creer.err_min_questions": "At least 5 questions are required.",
+  "creer.enregistrer": "Save the quiz",
+  "creer.ajouter_question": "Add a question",
+  "creer.question": "Question",
+  "creer.enonce": "Question text",
+  "creer.choix": "Choice",
+  "creer.supprimer": "Delete",
+  "creer.bonne_reponse": "Correct answer",
+
+  "diff.facile": "Easy",
+  "diff.moyen": "Medium",
+  "diff.difficile": "Hard",
+
+  "cat.web": "Web development",
+  "cat.bdd": "Databases",
+  "cat.securite": "Security",
+  "cat.maths": "Mathematics",
+  "cat.culture": "General knowledge",
+
+  "quiz.question": "Question",
+  "quiz.score": "Score",
+  "quiz.suivant": "Next",
+  "quiz.terminer": "Finish",
+  "quiz.correct": "Correct answer!",
+  "quiz.faux": "Wrong answer.",
+  "quiz.temps_ecoule": "Time's up!",
+  "quiz.termine": "Quiz finished",
+  "quiz.reussite": "Success rate",
+  "quiz.rejouer": "Play again",
+  "quiz.voir_resultats": "See results",
+  "quiz.secondes": "s",
+
   "navbar.navigation": "Main navigation",
   "navbar.home": "Home",
   "navbar.catalogue": "Quiz catalogue",
-  "navbar.history": "History", "navbar.leaderboard": "Leaderboard", "navbar.language": "Language",
+  "navbar.history": "History",
+  "navbar.leaderboard": "Leaderboard",
+  "navbar.language": "Language",
   "accueil.eyebrow": "Learn while having fun",
   "accueil.title": "Welcome to QuizMaster",
   "accueil.description": "Choose a topic, answer the questions, and test your knowledge.",
@@ -17,6 +84,10 @@
   "resultats.title": "Quiz results",
   "resultats.rate": "Success rate",
   "resultats.missing": "There are no results to show. Finish a quiz to see your score.",
+feature/quiz-creation
+  "resultats.back": "Back to the catalogue"
+}
+
   "resultats.back": "Back to the catalogue",
 
   
@@ -38,3 +109,4 @@
   "question.supprimer": "Delete"
 
 }
+main

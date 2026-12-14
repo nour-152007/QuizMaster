@@ -1,8 +1,75 @@
 {
+  "nav.accueil": "Accueil",
+  "nav.catalogue": "Catalogue",
+  "nav.creer": "Créer",
+  "nav.theme": "Changer de thème",
+  "nav.langue": "Langue",
+  "nav.menu": "Navigation principale",
+  "nav.accueil_aria": "QuizMaster, accueil",
+
+  "accueil.surtitre": "Apprendre en s'amusant",
+  "accueil.titre": "Bienvenue sur QuizMaster",
+  "accueil.sous_titre": "Choisis un thème, réponds aux questions et mesure tes connaissances.",
+  "accueil.bouton": "Découvrir les quiz",
+
+  "catalogue.titre": "Catalogue des quiz",
+  "catalogue.sous_titre": "Choisis un quiz pour commencer.",
+  "catalogue.chargement": "Chargement des quiz…",
+  "catalogue.erreur": "Impossible de charger les quiz.",
+  "catalogue.vide": "Aucun quiz disponible pour le moment.",
+  "carte.difficulte": "Difficulté",
+  "carte.questions": "questions",
+  "carte.commencer": "Commencer le quiz",
+
+  "creer.logo_aria": "Logo création de quiz",
+  "creer.titre": "Créer un quiz",
+  "creer.sous_titre": "Choisis un titre et une catégorie, puis écris au moins 5 questions.",
+  "creer.titre_quiz": "Titre du quiz",
+  "creer.titre_placeholder": "Ex : Les bases d'Angular",
+  "creer.err_titre_requis": "Le titre est obligatoire.",
+  "creer.err_titre_espaces": "Le titre ne peut pas contenir que des espaces.",
+  "creer.categorie": "Catégorie",
+  "creer.choisir_categorie": "Choisir une catégorie",
+  "creer.err_categorie": "Choisis une catégorie.",
+  "creer.difficulte": "Difficulté",
+  "creer.err_min_questions": "Il faut au moins 5 questions.",
+  "creer.enregistrer": "Enregistrer le quiz",
+  "creer.ajouter_question": "Ajouter une question",
+  "creer.question": "Question",
+  "creer.enonce": "Énoncé de la question",
+  "creer.choix": "Choix",
+  "creer.supprimer": "Supprimer",
+  "creer.bonne_reponse": "Bonne réponse",
+
+  "diff.facile": "Facile",
+  "diff.moyen": "Moyen",
+  "diff.difficile": "Difficile",
+
+  "cat.web": "Développement web",
+  "cat.bdd": "Bases de données",
+  "cat.securite": "Sécurité",
+  "cat.maths": "Mathématiques",
+  "cat.culture": "Culture générale",
+
+  "quiz.question": "Question",
+  "quiz.score": "Score",
+  "quiz.suivant": "Suivant",
+  "quiz.terminer": "Terminer",
+  "quiz.correct": "Bonne réponse !",
+  "quiz.faux": "Mauvaise réponse.",
+  "quiz.temps_ecoule": "Temps écoulé !",
+  "quiz.termine": "Quiz terminé",
+  "quiz.reussite": "Taux de réussite",
+  "quiz.rejouer": "Rejouer",
+  "quiz.voir_resultats": "Voir les résultats",
+  "quiz.secondes": "s",
+
   "navbar.navigation": "Navigation principale",
   "navbar.home": "Accueil",
   "navbar.catalogue": "Catalogue",
-  "navbar.history": "Historique", "navbar.leaderboard": "Classement", "navbar.language": "Langue",
+  "navbar.history": "Historique",
+  "navbar.leaderboard": "Classement",
+  "navbar.language": "Langue",
   "accueil.eyebrow": "Apprendre en s’amusant",
   "accueil.title": "Bienvenue sur QuizMaster",
   "accueil.description": "Choisis un thème, réponds aux questions et mesure tes connaissances.",
@@ -17,6 +84,10 @@
   "resultats.title": "Résultats du quiz",
   "resultats.rate": "Taux de réussite",
   "resultats.missing": "Aucun résultat à afficher. Termine un quiz pour voir ton score.",
+feature/quiz-creation
+  "resultats.back": "Retour au catalogue"
+}
+
   "resultats.back": "Retour au catalogue",
 
   
@@ -38,3 +109,4 @@
   "question.supprimer": "Supprimer"
 }
 
+ main

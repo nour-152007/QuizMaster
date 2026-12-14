@@ -1,7 +1,7 @@
 <fieldset [formGroup]="question()">
   <legend>Question {{ numero() }}</legend>
 
-  <input formControlName="enonce" placeholder="Énoncé">
+  <input formControlName="enonce" placeholder="Énoncé de la question">
   @if (enonce.touched && enonce.invalid) {
     <p class="erreur">L'énoncé est obligatoire.</p>
   }
@@ -18,16 +18,18 @@
     <p class="erreur">Les 4 choix doivent être différents.</p>
   }
 
-  <p>Bonne réponse :</p>
-  @for (c of choix.controls; track c) {
-    <label>
-      <input type="radio" formControlName="bonneReponse" [value]="$index">
-      {{ $index + 1 }}
-    </label>
-  }
+  <p class="titre-reponse">Bonne réponse</p>
+  <div class="reponses">
+    @for (c of choix.controls; track c) {
+      <label class="pastille">
+        <input type="radio" formControlName="bonneReponse" [value]="$index">
+        <span>{{ $index + 1 }}</span>
+      </label>
+    }
+  </div>
   @if (bonneReponse.touched && bonneReponse.invalid) {
     <p class="erreur">Choisis la bonne réponse.</p>
   }
 
-  <button type="button" (click)="supprimer.emit()">Supprimer</button>
+  <button type="button" class="supprimer" (click)="supprimer.emit()">Supprimer la question</button>
 </fieldset>
