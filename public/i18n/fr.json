@@ -84,5 +84,29 @@
   "resultats.title": "Résultats du quiz",
   "resultats.rate": "Taux de réussite",
   "resultats.missing": "Aucun résultat à afficher. Termine un quiz pour voir ton score.",
+feature/quiz-creation
   "resultats.back": "Retour au catalogue"
 }
+
+  "resultats.back": "Retour au catalogue",
+
+  
+  "navbar.create": "Créer un quiz",
+  "creer.titre_page": "Créer un quiz",
+  "creer.placeholder_titre": "Titre",
+  "creer.erreur_titre_requis": "Le titre est obligatoire.",
+  "creer.erreur_titre_espaces": "Le titre ne peut pas contenir que des espaces.",
+  "creer.choisir_categorie": "Choisir une catégorie",
+  "creer.erreur_categorie": "Choisis une catégorie.",
+  "creer.erreur_min_questions": "Il faut au moins 5 questions.",
+  "creer.enregistrer": "Enregistrer",
+  "difficulte.facile": "Facile",
+  "difficulte.moyen": "Moyen",
+  "difficulte.difficile": "Difficile",
+  "question.enonce": "Énoncé de la question",
+  "question.choix": "Choix",
+  "question.ajouter": "Ajouter une question",
+  "question.supprimer": "Supprimer"
+}
+
+ main

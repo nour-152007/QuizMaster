@@ -84,5 +84,22 @@
   "resultats.title": "نتائج الاختبار",
   "resultats.rate": "نسبة النجاح",
   "resultats.missing": "لا توجد نتائج لعرضها. أكمل اختبارًا لرؤية نتيجتك.",
-  "resultats.back": "العودة إلى قائمة الاختبارات"
+  "resultats.back": "العودة إلى قائمة الاختبارات",
+
+  "navbar.create": "إنشاء اختبار",
+  "creer.titre_page": "إنشاء اختبار",
+  "creer.placeholder_titre": "العنوان",
+  "creer.erreur_titre_requis": "العنوان مطلوب.",
+  "creer.erreur_titre_espaces": "لا يمكن أن يحتوي العنوان على مسافات فقط.",
+  "creer.choisir_categorie": "اختر فئة",
+  "creer.erreur_categorie": "اختر فئة.",
+  "creer.erreur_min_questions": "يجب إضافة 5 أسئلة على الأقل.",
+  "creer.enregistrer": "حفظ",
+  "difficulte.facile": "سهل",
+  "difficulte.moyen": "متوسط",
+  "difficulte.difficile": "صعب",
+  "question.enonce": "نص السؤال",
+  "question.choix": "خيار",
+  "question.ajouter": "إضافة سؤال",
+  "question.supprimer": "حذف"
 }
