@@ -4,53 +4,52 @@
     <p>Les 5 meilleurs joueurs de chaque quiz</p>
   </header>
 
-  @for (quiz of quizzes(); track quiz.id) {
-    @let liste = top(quiz.id);
-    <article class="carte">
-      <div class="carte-entete">
-        <h2>{{ quiz.titre }}</h2>
-        <span class="puce">{{ quiz.categorie }}</span>
-        <span class="puce difficulte">{{ quiz.difficulte }}</span>
+  @if (aucunePartie()) {
+    <div class="etat-vide">
+      <div class="podium fantome" aria-hidden="true">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="marche rang-{{ n }}">
+            <span class="medaille">{{ medailles[n - 1] }}</span>
+            <span class="avatar">?</span>
+            <span class="pseudo">En attente…</span>
+          </div>
+        }
       </div>
 
-      @if (liste.length > 0) {
-        <div class="podium">
-          @for (e of liste.slice(0, 3); track e.date; let i = $index) {
-            <div class="marche rang-{{ i + 1 }}">
-              <span class="medaille">{{ medailles[i] }}</span>
-              <span class="avatar">{{ initiale(e.pseudo) }}</span>
-              <strong class="pseudo">{{ e.pseudo }}</strong>
-              <span class="score">{{ e.score }}/{{ e.total }}</span>
-              <span class="date">{{ e.date | date: 'dd/MM/yyyy' }}</span>
-            </div>
-          }
+      <h2>Le classement t’attend</h2>
+      <p>
+        Personne n’a encore joué. Termine un quiz avec ton pseudo pour décrocher la première
+        place du podium !
+      </p>
+      <a class="btn" routerLink="/catalogue">🚀 Relever le défi</a>
+    </div>
+  } @else {
+    @for (quiz of quizzes(); track quiz.id) {
+      @let liste = top(quiz.id);
+      <article class="carte">
+        <div class="carte-entete">
+          <h2>{{ quiz.titre }}</h2>
+          <span class="puce">{{ quiz.categorie }}</span>
+          <span class="puce difficulte">{{ quiz.difficulte }}</span>
         </div>
 
-        @if (liste.length > 3) {
-          <ul class="suite">
-            @for (e of liste.slice(3); track e.date; let i = $index) {
-              <li>
-                <span class="rang">{{ i + 4 }}</span>
-                <span class="avatar petit">{{ initiale(e.pseudo) }}</span>
-                <span class="nom">
-                  <span class="pseudo">{{ e.pseudo }}</span>
-                  <span class="date">{{ e.date | date: 'dd/MM/yyyy' }}</span>
-                </span>
-                <span class="barre"><span [style.width.%]="pourcentage(e)"></span></span>
+        @if (liste.length > 0) {
+          <div class="podium">
+            @for (e of liste.slice(0, 3); track e.date; let i = $index) {
+              <div class="marche rang-{{ i + 1 }}">
+                <span class="medaille">{{ medailles[i] }}</span>
+                <span class="avatar">{{ initiale(e.pseudo) }}</span>
+                <strong class="pseudo">{{ e.pseudo }}</strong>
                 <span class="score">{{ e.score }}/{{ e.total }}</span>
-              </li>
+                <span class="date">{{ e.date | date: 'dd/MM/yyyy' }}</span>
+              </div>
             }
-          </ul>
-        }
-      } @else {
-        <div class="vide">
-          <span class="grand">🎯</span>
-          <p>Personne n’a encore joué à ce quiz.</p>
-          <a class="btn" [routerLink]="['/quiz', quiz.id]">Sois le premier !</a>
-        </div>
-      }
-    </article>
-  } @empty {
-    <p>Aucun quiz disponible.</p>
-  }
-</section>
+          </div>
+
+          @if (liste.length > 3) {
+            <ul class="suite">
+              @for (e of liste.slice(3); track e.date; let i = $index) {
+                <li>
+                  <span class="rang">{{ i + 4 }}</span>
+                  <span class="avatar petit">{{ initiale(e.pseudo) }}</span>
+                  <span class="nom">

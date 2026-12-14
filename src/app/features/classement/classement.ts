@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
@@ -17,6 +17,13 @@ export class Classement {
 
   readonly quizzes = this.quizService.quizzes;
   readonly medailles = ['🥇', '🥈', '🥉'];
+
+  // Vrai quand personne n'a encore joué à aucun quiz
+  readonly aucunePartie = computed(
+    () =>
+      this.quizzes().length > 0 &&
+      this.quizzes().every((q) => this.classement.top(q.id).length === 0),
+  );
 
   constructor() {
     // Si la page est rechargée, la liste des quiz est vide : on la recharge

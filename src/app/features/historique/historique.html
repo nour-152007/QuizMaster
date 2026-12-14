@@ -53,10 +53,25 @@
       }
     </ul>
   } @else {
-    <div class="vide">
-      <span class="grand">📭</span>
-      <p>Aucune partie enregistrée pour le moment.</p>
-      <a class="btn" routerLink="/catalogue">Jouer un quiz</a>
+    <div class="etat-vide">
+      <div class="illustration" aria-hidden="true">
+        <span class="cercle c1"></span>
+        <span class="cercle c2"></span>
+        <span class="icone">📜</span>
+      </div>
+      <h2>Ton historique est vide</h2>
+      <p>
+        Dès que tu auras terminé un quiz, tes parties s’afficheront ici avec ton score,
+        ta progression et la date.
+      </p>
+
+      <ol class="etapes">
+        <li><span class="num">1</span> Choisis un quiz dans le catalogue</li>
+        <li><span class="num">2</span> Réponds avant la fin du chronomètre</li>
+        <li><span class="num">3</span> Retrouve ton score et ta progression ici</li>
+      </ol>
+
+      <a class="btn" routerLink="/catalogue">🚀 Commencer un quiz</a>
     </div>
   }
 </section>
