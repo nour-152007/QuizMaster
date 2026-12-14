@@ -35,16 +35,14 @@
   white-space: nowrap;
 }
 
-.brand::before {
-  content: '?';
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border-radius: 0.7rem;
-  color: #fff;
-  background: linear-gradient(135deg, var(--qm-primary, #635bff), var(--qm-secondary, #18b6a4));
+.brand-logo {
+  display: block;
+  width: 2.25rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
 }
+
+.brand-name span { color: #8ff8ef; }
 
 .brand:focus-visible {
   outline: 3px solid #f4bd50;
