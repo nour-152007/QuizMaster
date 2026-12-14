@@ -53,3 +53,25 @@
                   <span class="rang">{{ i + 4 }}</span>
                   <span class="avatar petit">{{ initiale(e.pseudo) }}</span>
                   <span class="nom">
+                    <span class="pseudo">{{ e.pseudo }}</span>
+                    <span class="date">{{ e.date | date: 'dd/MM/yyyy' }}</span>
+                  </span>
+                  <span class="barre"><span [style.width.%]="pourcentage(e)"></span></span>
+                  <span class="score">{{ e.score }}/{{ e.total }}</span>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <div class="vide">
+            <span class="grand">🎯</span>
+            <p>Personne n’a encore joué à ce quiz.</p>
+            <a class="btn" [routerLink]="['/quiz', quiz.id]">Sois le premier !</a>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p>Aucun quiz disponible.</p>
+    }
+  }
+</section>
