@@ -93,6 +93,7 @@ export class CreerQuiz implements OnDestroy {
       this.form.markAllAsTouched();
       return;
     }
+
     const v = this.form.getRawValue();
 
     const quiz: Quiz = {
@@ -102,7 +103,7 @@ export class CreerQuiz implements OnDestroy {
       difficulte: v.difficulte as Difficulte,
       questions: v.questions.map((q, i) => ({
         id: i + 1,
-        texte: q['enonce'],
+        texte: ((q['enonce'] as string) ?? '').trim(),
         choix: (q['choix'] as string[]).map((c) => c.trim()),
         bonneReponse: q['bonneReponse'] as number,
       })),
