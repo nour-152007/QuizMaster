@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { EntreeClassement } from '../../shared/models/quiz.model';
-import { I18nService } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-classement',
@@ -13,7 +12,6 @@ import { I18nService } from '../../core/services/i18n.service';
   templateUrl: './classement.html',
 })
 export class Classement {
-  readonly i18n = inject(I18nService);
   private readonly classement = inject(ClassementService);
   private readonly quizService = inject(QuizService);
 
