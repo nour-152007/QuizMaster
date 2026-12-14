@@ -29,9 +29,9 @@ function choixDistincts(control: AbstractControl): ValidationErrors | null {
   styleUrl: './creer-quiz.scss',
 })
 export class CreerQuiz implements OnDestroy {
-  private fb = inject(FormBuilder);
-  private quizService = inject(QuizService);
-  private router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly quizService = inject(QuizService);
+  private readonly router = inject(Router);
   readonly i18n = inject(I18nService);
   private derniereEtoile = 0;
   private etoiles = new Set<HTMLElement>();
@@ -109,7 +109,7 @@ export class CreerQuiz implements OnDestroy {
     };
 
     this.quizService.addQuiz(quiz);
-    this.router.navigate(['/catalogue']);
+    void this.router.navigate(['/catalogue']);
   }
 
   @HostListener('document:mousemove', ['$event'])

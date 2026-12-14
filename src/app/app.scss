@@ -1,4 +1,8 @@
-:host { display: block; min-height: 100vh; color: var(--qm-ink); }
+:host {
+  display: block;
+  min-height: 100vh;
+  color: var(--qm-ink);
+}
 
 main {
   min-height: calc(100vh - 4.5rem);

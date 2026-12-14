@@ -8,33 +8,7 @@
   --qm-page: #f6f7fc;
   --qm-border: #e5e8f2;
   --qm-shadow: 0 1.25rem 3rem rgba(34, 43, 82, 0.09);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--qm-ink);
-  background: var(--qm-page);
-}
 
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-  min-width: 320px;
-  margin: 0;
-  background:
-    radial-gradient(circle at 8% 0%, rgba(99, 91, 255, 0.08), transparent 24rem),
-    var(--qm-page);
-}
-
-button, input, select, textarea { font: inherit; }
-
-a, button { -webkit-tap-highlight-color: transparent; }
-
-:focus-visible {
-  outline: 3px solid #f0a63c;
-  outline-offset: 3px;
-}
-
-:root {
   --couleur-fond: #f5f7fb;
   --couleur-carte: #ffffff;
   --couleur-champ: #ffffff;
@@ -45,6 +19,36 @@ a, button { -webkit-tap-highlight-color: transparent; }
   --couleur-accent-survol: #1d4687;
   --couleur-erreur: #dc2626;
   --couleur-succes: #15803d;
+
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--qm-ink);
+  background: var(--qm-page);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--couleur-texte);
+  background: linear-gradient(
+    -45deg,
+    #ffffff,
+    #dbeafe,
+    #60a5fa,
+    #ffffff,
+    #2563eb
+  );
+  background-size: 400% 400%;
+  animation: blueFlow 12s ease infinite;
 }
 
 body.sombre {
@@ -58,27 +62,25 @@ body.sombre {
   --couleur-accent-survol: #3b78ec;
   --couleur-erreur: #ff7b7b;
   --couleur-succes: #22c55e;
-}
-
-body {
   background: var(--couleur-fond);
-  color: var(--couleur-texte);
+  animation: none;
 }
 
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
 
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
 
-
-body {
-  background: linear-gradient(
-    -45deg,
-    #ffffff,
-    #dbeafe,
-    #60a5fa,
-    #ffffff,
-    #2563eb
-  );
-  background-size: 400% 400%;
-  animation: blueFlow 12s ease infinite;
+:focus-visible {
+  outline: 3px solid #f0a63c;
+  outline-offset: 3px;
 }
 
 @keyframes blueFlow {

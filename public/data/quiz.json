@@ -41,5 +41,47 @@
     { "id": 703, "texte": "À quoi sert un pare-feu (firewall) ?", "choix": ["Accélérer le Wi-Fi", "Filtrer le trafic réseau", "Stocker des mots de passe", "Compresser des fichiers"], "bonneReponse": 1 },
     { "id": 704, "texte": "Quel est un bon mot de passe ?", "choix": ["123456", "Ton prénom", "Long, unique et varié", "Ta date de naissance"], "bonneReponse": 2 },
     { "id": 705, "texte": "Comment s’appelle l’attaque qui vole des identifiants avec un faux message ?", "choix": ["Le phishing", "Le formatage", "Le cache", "Le routage"], "bonneReponse": 0 }
-  ] }
+  ] },
+  {
+    "id": 8,
+    "titre": "Angular avancé",
+    "categorie": "Informatique",
+    "difficulte": "Difficile",
+    "questions": [
+      { "id": 1, "texte": "Quelle fonction crée une valeur qui se recalcule automatiquement quand les signaux dont elle dépend changent ?", "choix": ["effect()", "computed()", "signal()", "inject()"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Un service sans providedIn est utilisé dans un composant sans l'ajouter à providers. Que se passe-t-il ?", "choix": ["Angular le crée tout seul", "Une erreur NullInjectorError", "Le service devient global", "Le service est créé deux fois"], "bonneReponse": 1 },
+      { "id": 3, "texte": "Quelle méthode d'un FormArray supprime le contrôle situé à un index donné ?", "choix": ["splice(i)", "removeAt(i)", "delete(i)", "pop(i)"], "bonneReponse": 1 },
+      { "id": 4, "texte": "Quel est l'intérêt du chargement lazy avec loadComponent ?", "choix": ["Le composant s'écrit plus vite", "Son code n'est chargé que quand la route est visitée", "On n'a plus besoin du routeur", "Il est mis en cache côté serveur"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Que doit retourner un validateur personnalisé quand la valeur est valide ?", "choix": ["true", "false", "null", "un objet vide"], "bonneReponse": 2 },
+      { "id": 6, "texte": "Quelle fonction convertit un Observable en signal ?", "choix": ["toSignal()", "asSignal()", "fromObservable()", "signalOf()"], "bonneReponse": 0 }
+    ]
+  },
+  {
+    "id": 9,
+    "titre": "Informatique : niveau expert",
+    "categorie": "Informatique",
+    "difficulte": "Difficile",
+    "questions": [
+      { "id": 1, "texte": "Quelle est la complexité d'une recherche dichotomique sur un tableau trié ?", "choix": ["O(n)", "O(log n)", "O(n log n)", "O(1)"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Quel code HTTP signifie que l'authentification est requise ?", "choix": ["301", "401", "403", "500"], "bonneReponse": 1 },
+      { "id": 3, "texte": "En JavaScript, que renvoie typeof null ?", "choix": ["null", "undefined", "object", "number"], "bonneReponse": 2 },
+      { "id": 4, "texte": "Quel algorithme de tri choisit un pivot et a une complexité moyenne en O(n log n) ?", "choix": ["Tri à bulles", "Tri rapide (quicksort)", "Tri par insertion", "Tri par sélection"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Quelle commande Git rejoue les commits d'une branche sur une autre en réécrivant l'historique ?", "choix": ["merge", "rebase", "fetch", "stash"], "bonneReponse": 1 },
+      { "id": 6, "texte": "Quelle est la valeur décimale du nombre binaire 1010 ?", "choix": ["8", "10", "12", "5"], "bonneReponse": 1 }
+    ]
+  },
+  {
+    "id": 10,
+    "titre": "Culture générale avancée",
+    "categorie": "Culture générale",
+    "difficulte": "Moyen",
+    "questions": [
+      { "id": 1, "texte": "En quelle année est tombé le mur de Berlin ?", "choix": ["1987", "1989", "1991", "1993"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Quel élément chimique a pour symbole Fe ?", "choix": ["Fluor", "Fer", "Francium", "Fermium"], "bonneReponse": 1 },
+      { "id": 3, "texte": "Quel est le plus long fleuve d'Afrique ?", "choix": ["Congo", "Niger", "Nil", "Zambèze"], "bonneReponse": 2 },
+      { "id": 4, "texte": "Qui a fondé l'université Al Quaraouiyine à Fès ?", "choix": ["Ibn Battuta", "Fatima al-Fihri", "Idriss Ier", "Ibn Khaldoun"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Combien vaut 2 puissance 10 ?", "choix": ["512", "1000", "1024", "2048"], "bonneReponse": 2 },
+      { "id": 6, "texte": "Quelle est la capitale de l'Australie ?", "choix": ["Sydney", "Melbourne", "Canberra", "Perth"], "bonneReponse": 2 }
+    ]
+  }
 ]

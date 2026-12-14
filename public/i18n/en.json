@@ -62,5 +62,27 @@
   "quiz.reussite": "Success rate",
   "quiz.rejouer": "Play again",
   "quiz.voir_resultats": "See results",
-  "quiz.secondes": "s"
+  "quiz.secondes": "s",
+
+  "navbar.navigation": "Main navigation",
+  "navbar.home": "Home",
+  "navbar.catalogue": "Quiz catalogue",
+  "navbar.history": "History",
+  "navbar.leaderboard": "Leaderboard",
+  "navbar.language": "Language",
+  "accueil.eyebrow": "Learn while having fun",
+  "accueil.title": "Welcome to QuizMaster",
+  "accueil.description": "Choose a topic, answer the questions, and test your knowledge.",
+  "accueil.cta": "Explore the quizzes",
+  "catalogue.title": "Quiz catalogue",
+  "catalogue.description": "Choose a quiz to get started.",
+  "catalogue.loading": "Loading quizzes…",
+  "catalogue.empty": "No quizzes are available right now.",
+  "catalogue.difficulty": "Difficulty",
+  "catalogue.questions": "questions",
+  "catalogue.start": "Start quiz",
+  "resultats.title": "Quiz results",
+  "resultats.rate": "Success rate",
+  "resultats.missing": "There are no results to show. Finish a quiz to see your score.",
+  "resultats.back": "Back to the catalogue"
 }

@@ -62,6 +62,27 @@
   "quiz.reussite": "Taux de réussite",
   "quiz.rejouer": "Rejouer",
   "quiz.voir_resultats": "Voir les résultats",
-  "quiz.secondes": "s"
-}
+  "quiz.secondes": "s",
 
+  "navbar.navigation": "Navigation principale",
+  "navbar.home": "Accueil",
+  "navbar.catalogue": "Catalogue",
+  "navbar.history": "Historique",
+  "navbar.leaderboard": "Classement",
+  "navbar.language": "Langue",
+  "accueil.eyebrow": "Apprendre en s’amusant",
+  "accueil.title": "Bienvenue sur QuizMaster",
+  "accueil.description": "Choisis un thème, réponds aux questions et mesure tes connaissances.",
+  "accueil.cta": "Découvrir les quiz",
+  "catalogue.title": "Catalogue des quiz",
+  "catalogue.description": "Choisis un quiz pour commencer.",
+  "catalogue.loading": "Chargement des quiz…",
+  "catalogue.empty": "Aucun quiz disponible pour le moment.",
+  "catalogue.difficulty": "Difficulté",
+  "catalogue.questions": "questions",
+  "catalogue.start": "Commencer le quiz",
+  "resultats.title": "Résultats du quiz",
+  "resultats.rate": "Taux de réussite",
+  "resultats.missing": "Aucun résultat à afficher. Termine un quiz pour voir ton score.",
+  "resultats.back": "Retour au catalogue"
+}

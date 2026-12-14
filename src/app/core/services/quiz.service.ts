@@ -44,11 +44,12 @@ export class QuizService {
     return this.loadQuizzes().pipe(map((quizzes) => quizzes.find((quiz) => quiz.id === id)));
   }
 
- addQuiz(quiz: Quiz): void {
-  const crees = this.mergeById(this.readCreatedQuizzes(), [quiz]);
-  this.writeCreatedQuizzes(crees);
-  this.quizzesState.update((liste) => this.mergeById(liste, [quiz]));
-}
+  addQuiz(quiz: Quiz): void {
+    // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
+    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
+    this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
+    this.writeCreatedQuizzes(savedQuizzes);
+  }
 
   private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {
     const byId = new Map(base.map((quiz) => [quiz.id, quiz]));

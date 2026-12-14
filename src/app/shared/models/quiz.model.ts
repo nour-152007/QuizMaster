@@ -36,3 +36,14 @@ export interface Resultat {
   reponses: Reponse[];
   date: string;             // ISO date
 }
+
+
+
+// Une ligne du classement (Top 5 par quiz)
+export interface EntreeClassement {
+  quizId: number;
+  pseudo: string;
+  score: number;
+  total: number;
+  date: string;
+}
