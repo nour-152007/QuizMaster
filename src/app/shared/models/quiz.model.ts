@@ -37,14 +37,26 @@ export interface Resultat {
   date: string;             // ISO date
 }
 
+<<<<<<< HEAD
 export interface EntreeClassement {
   id: string;
   quizId: number;
   apogee: string;
+=======
+
+
+// Une ligne du classement (Top 5 par quiz)
+export interface EntreeClassement {
+  quizId: number;
+  pseudo: string;
+>>>>>>> origin/main
   score: number;
   total: number;
   date: string;
 }
+<<<<<<< HEAD
 
 export type RoleUtilisateur = 'etudiant' | 'professeur';
 export type ModeEvaluation = 'test' | 'examen';
+=======
+>>>>>>> origin/main

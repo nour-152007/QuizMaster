@@ -2,7 +2,7 @@
   "navbar.navigation": "Navigation principale",
   "navbar.home": "Accueil",
   "navbar.catalogue": "Catalogue",
-  "navbar.language": "Langue",
+  "navbar.history": "Historique", "navbar.leaderboard": "Classement", "navbar.language": "Langue",
   "accueil.eyebrow": "Apprendre en s’amusant",
   "accueil.title": "Bienvenue sur QuizMaster",
   "accueil.description": "Choisis un thème, réponds aux questions et mesure tes connaissances.",

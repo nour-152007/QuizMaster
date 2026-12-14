@@ -1,0 +1,41 @@
+<h1>Créer un quiz</h1>
+
+<form [formGroup]="form" (ngSubmit)="enregistrer()">
+  <input formControlName="titre" placeholder="Titre">
+  @if (titre.touched && titre.invalid) {
+    <p class="erreur">
+      @if (titre.hasError('required')) {
+        Le titre est obligatoire.
+      } @else {
+        Le titre ne peut pas contenir que des espaces.
+      }
+    </p>
+  }
+
+  <select formControlName="categorie">
+    <option value="" disabled>Choisir une catégorie</option>
+    @for (c of categories; track c) {
+      <option [value]="c">{{ c }}</option>
+    }
+  </select>
+  @if (categorie.touched && categorie.invalid) {
+    <p class="erreur">Choisis une catégorie.</p>
+  }
+
+  <select formControlName="difficulte">
+    <option>Facile</option>
+    <option>Moyen</option>
+    <option>Difficile</option>
+  </select>
+
+  <app-liste-questions
+    [questions]="questions"
+    (ajouter)="ajouterQuestion()"
+    (supprimer)="supprimerQuestion($event)" />
+
+  @if (questions.hasError('minQuestions')) {
+    <p class="erreur">Il faut au moins 5 questions.</p>
+  }
+
+  <button type="submit">Enregistrer</button>
+</form>

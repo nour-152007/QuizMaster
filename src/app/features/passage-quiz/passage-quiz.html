@@ -1,12 +1,55 @@
-<section class="quiz">
-  @if (!termine()) {
+<main class="quiz" aria-labelledby="quiz-title">
+  @if (!quizCommence()) {
+    <section class="pseudo" aria-labelledby="quiz-title">
+      <p class="quiz__sur-titre">Lecture et compréhension</p>
+      <h1 id="quiz-title">{{ quiz().titre }}</h1>
+      <p class="pseudo__intro">Saisissez votre pseudo avant de commencer le quiz.</p>
+      <form class="pseudo__form" (submit)="commencer($event)">
+        <label for="pseudo">Pseudo</label>
+        <input
+          #pseudoInput
+          id="pseudo"
+          name="pseudo"
+          type="text"
+          autocomplete="nickname"
+          maxlength="40"
+          [value]="pseudoSaisie()"
+          [attr.aria-invalid]="pseudoInvalide()"
+          [attr.aria-describedby]="pseudoInvalide() ? 'pseudo-error' : null"
+          (input)="pseudoSaisie.set(pseudoInput.value); pseudoInvalide.set(false)"
+        />
+        @if (pseudoInvalide()) {
+          <p id="pseudo-error" class="pseudo__erreur" role="alert">Veuillez saisir un pseudo.</p>
+        }
+        <button class="bouton" type="submit">Commencer</button>
+      </form>
+    </section>
+  } @else if (!termine()) {
     @if (questionCourante(); as q) {
       <header class="quiz__entete">
+        <div>
+          <p class="quiz__sur-titre">Lecture et compréhension</p>
+          <h1 id="quiz-title">{{ quiz().titre }}</h1>
+        </div>
+        <p class="quiz__compteur" aria-live="polite">
+          {{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}
+        </p>
         <span>{{ textes.question }} {{ indexCourant() + 1 }} / {{ total() }}</span>
       </header>
 
-      <div class="chrono" [class.chrono--urgent]="tempsRestant() <= 5">
-        <div class="chrono__barre" [style.width.%]="pourcentageTemps()"></div>
+      @if (quiz().passage; as passage) {
+        <article class="passage" aria-labelledby="passage-title">
+          <h2 id="passage-title">{{ textes.passage }}</h2>
+          @for (paragraphe of passage.split('\n\n'); track $index) {
+            <p>{{ paragraphe }}</p>
+          }
+        </article>
+      }
+
+      <div class="progression" role="progressbar" [attr.aria-valuenow]="indexCourant() + 1"
+        [attr.aria-valuemin]="1" [attr.aria-valuemax]="total()"
+        [attr.aria-label]="'Progression : question ' + (indexCourant() + 1) + ' sur ' + total()">
+        <div class="progression__barre" [style.width.%]="progression()"></div>
       </div>
       <p class="chrono__texte">⏱ {{ tempsRestant() }} s</p>
 
@@ -42,13 +85,10 @@
       <h3>Correction après soumission</h3><ol>@for (reponse of reponses(); track reponse.questionId) { <li>{{ quiz().questions[indexOfQuestion(reponse.questionId)]?.texte }} — {{ reponse.correcte ? 'Correct' : 'À revoir' }}. {{ quiz().questions[indexOfQuestion(reponse.questionId)]?.explication || 'Bonne réponse : ' + quiz().questions[indexOfQuestion(reponse.questionId)]?.choix?.[quiz().questions[indexOfQuestion(reponse.questionId)]?.bonneReponse ?? 0] }}</li> }</ol>
 
       <div class="final__actions">
-        <button type="button" class="bouton bouton--secondaire" (click)="rejouer()">
-          {{ textes.rejouer }}
-        </button>
-        <button type="button" class="bouton" (click)="voirResultats()">
-          {{ textes.voirResultats }}
-        </button>
+        <button type="button" class="bouton bouton--secondaire" (click)="rejouer()">{{ textes.rejouer }}</button>
+        <button type="button" class="bouton" (click)="voirResultats()">{{ textes.terminer }}</button>
+        <button type="button" class="bouton bouton--secondaire" (click)="retourCatalogue()">{{ textes.retourCatalogue }}</button>
       </div>
-    </div>
+    </section>
   }
 </section>
