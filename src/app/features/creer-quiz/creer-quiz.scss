@@ -1,39 +1,10 @@
-:host {
-  display: block;
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 16px;
-  font-family: Arial, sans-serif;
-}
+:host { display: block; max-width: 900px; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) 1rem; }
 
-input, select {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
-
-button {
-  display: block;
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  background: #4f46e5;
-  color: white;
-  cursor: pointer;
-}
-
-button:disabled {
-  background: #bbb;
-  cursor: not-allowed;
-}
-.erreur {
-  margin: 0 0 10px;
-  color: #dc2626;
-  font-size: 14px;
-}
+h1 { margin: 0 0 1.5rem; padding: 2rem; border-radius: 1.5rem; color: #fff; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.04em; background: linear-gradient(135deg, #18223d, #3e3aa0 60%, #18b6a4); box-shadow: var(--qm-shadow); }
+form { display: grid; gap: 1rem; }
+input, select { display: block; width: 100%; margin-bottom: 12px; padding: .75rem .85rem; border: 1px solid var(--qm-border); border-radius: .7rem; background: #fff; color: var(--qm-ink); font: inherit; }
+input:focus, select:focus { border-color: var(--qm-primary); }
+button { display: block; width: 100%; margin-top: 12px; padding: .85rem 1.2rem; border: 0; border-radius: .7rem; background: var(--qm-primary); color: #fff; cursor: pointer; font: inherit; font-weight: 800; }
+button:hover { background: var(--qm-primary-dark); }
+button:disabled { background: #aeb4c7; cursor: not-allowed; }
+.erreur { margin: 0 0 10px; color: #b4232f; font-size: .9rem; font-weight: 650; }
