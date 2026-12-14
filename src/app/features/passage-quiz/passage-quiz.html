@@ -50,84 +50,40 @@
         [attr.aria-label]="'Progression : question ' + (indexCourant() + 1) + ' sur ' + total()">
         <div class="progression__barre" [style.width.%]="progression()"></div>
       </div>
+      <p class="chrono__texte">⏱ {{ tempsRestant() }} s</p>
 
-      <section class="question" aria-labelledby="question-title">
-        <div class="question__meta">
-          <span>{{ textes.score }} : {{ score() }}</span>
-          <span class="chrono" [class.chrono--urgent]="tempsRestant() <= 5" role="timer"
-            [attr.aria-label]="'Temps restant : ' + tempsRestant() + ' secondes'">
-            {{ tempsRestant() }} s
-          </span>
-        </div>
-        <div class="chrono__piste" aria-hidden="true">
-          <div class="chrono__barre" [class.chrono__barre--urgent]="tempsRestant() <= 5"
-            [style.width.%]="pourcentageTemps()"></div>
-        </div>
+      <h2 class="quiz__question">{{ q.texte }}</h2>
 
-        <h2 id="question-title">{{ q.texte }}</h2>
-        <ol class="choix">
-          @for (choix of q.choix; track $index) {
-            <li>
-              <button type="button" class="choix__bouton"
-                [class.choix__bouton--correct]="aRepondu() && $index === q.bonneReponse"
-                [class.choix__bouton--faux]="aRepondu() && $index === choixSelectionne() && $index !== q.bonneReponse"
-                [disabled]="aRepondu()" [attr.aria-pressed]="$index === choixSelectionne()"
-                (click)="choisir($index)">
-                <span class="choix__lettre">{{ lettres[$index] }}</span>
-                <span>{{ choix }}</span>
-              </button>
-            </li>
-          }
-        </ol>
-
-        @if (aRepondu()) {
-          <div class="feedback" [class.feedback--correct]="choixSelectionne() === q.bonneReponse"
-            [class.feedback--faux]="choixSelectionne() !== null && choixSelectionne() !== q.bonneReponse"
-            role="status" aria-live="polite">
-            <p>
-              @if (choixSelectionne() === null) {
-                {{ textes.tempsEcoule }}
-              } @else if (choixSelectionne() === q.bonneReponse) {
-                {{ textes.correct }}
-              } @else {
-                {{ textes.faux }}
-              }
-            </p>
-            @if (q.explication) { <p class="feedback__explication">{{ q.explication }}</p> }
-          </div>
-          <button type="button" class="bouton" (click)="suivant()">
-            {{ estDerniere() ? textes.terminer : textes.suivant }}
-          </button>
-        }
-      </section>
-    }
-  } @else {
-    <section class="final" aria-labelledby="resultat-title">
-      <p class="quiz__sur-titre">{{ quiz().titre }}</p>
-      <h1 id="resultat-title">{{ textes.termine }}</h1>
-      <p class="final__score">{{ score() }} <span>/ {{ total() }}</span></p>
-      <p class="final__taux">{{ textes.reussite }} : <strong>{{ tauxReussite() }} %</strong></p>
-
-      <h2>{{ textes.recapitulatif }}</h2>
-      <ol class="recapitulatif">
-        @for (item of resultatQuestions(); track item.question.id; let i = $index) {
-          <li [class.recapitulatif__item--correct]="item.reponse?.correcte"
-            [class.recapitulatif__item--faux]="item.reponse && !item.reponse.correcte">
-            <h3>{{ i + 1 }}. {{ item.question.texte }}</h3>
-            <p>{{ item.reponse?.choixIndex === null || item.reponse?.choixIndex === undefined
-              ? textes.sansReponse : item.question.choix[item.reponse.choixIndex] }}</p>
-            @if (item.reponse && !item.reponse.correcte) {
-              <p>{{ textes.reponseCorrecte }} : {{ item.question.choix[item.question.bonneReponse] }}</p>
-            }
+      <ul class="choix">
+        @for (choix of q.choix; track $index) {
+          <li>
+            <button
+              type="button"
+              class="choix__bouton"
+              [disabled]="aRepondu()"
+              (click)="choisir($index)"
+            >
+              <span class="choix__lettre">{{ lettres[$index] }}</span>
+              <span>{{ choix }}</span>
+            </button>
           </li>
         }
-      </ol>
+      </ul>
+
+      @if (aRepondu()) { <button type="button" class="bouton" (click)="suivant()">{{ estDerniere() ? (modeExamen() ? 'Soumettre l’examen' : textes.terminer) : textes.suivant }}</button> }
+    }
+  } @else {
+    <div class="final">
+      <h2>{{ textes.termine }}</h2>
+      <p class="final__score">{{ score() }} / {{ total() }}</p>
+      <p>{{ textes.reussite }} : {{ tauxReussite() }} %</p>
+      <h3>Correction après soumission</h3><ol>@for (reponse of reponses(); track reponse.questionId) { <li>{{ quiz().questions[indexOfQuestion(reponse.questionId)]?.texte }} — {{ reponse.correcte ? 'Correct' : 'À revoir' }}. {{ quiz().questions[indexOfQuestion(reponse.questionId)]?.explication || 'Bonne réponse : ' + quiz().questions[indexOfQuestion(reponse.questionId)]?.choix?.[quiz().questions[indexOfQuestion(reponse.questionId)]?.bonneReponse ?? 0] }}</li> }</ol>
 
       <div class="final__actions">
         <button type="button" class="bouton bouton--secondaire" (click)="rejouer()">{{ textes.rejouer }}</button>
         <button type="button" class="bouton" (click)="voirResultats()">{{ textes.terminer }}</button>
         <button type="button" class="bouton bouton--secondaire" (click)="retourCatalogue()">{{ textes.retourCatalogue }}</button>
       </div>
-    </section>
+    </div>
   }
 </main>

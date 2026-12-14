@@ -5,6 +5,7 @@ export interface Question {
   texte: string;
   choix: string[];        // always 4 choices
   bonneReponse: number;   // index (0 to 3) of the correct choice
+  explication?: string;
 }
 
 export interface Quiz {
@@ -25,6 +26,8 @@ export interface Reponse {
 // What my module sends to the Results page
 export interface Resultat {
   quizId: number;
+  evaluationId: string;
+  mode: ModeEvaluation;
   quizTitre: string;
   pseudo?: string;
   score: number;
@@ -34,13 +37,26 @@ export interface Resultat {
   date: string;             // ISO date
 }
 
+<<<<<<< HEAD
+export interface EntreeClassement {
+  id: string;
+  quizId: number;
+  apogee: string;
+=======
 
 
 // Une ligne du classement (Top 5 par quiz)
 export interface EntreeClassement {
   quizId: number;
   pseudo: string;
+>>>>>>> origin/main
   score: number;
   total: number;
   date: string;
 }
+<<<<<<< HEAD
+
+export type RoleUtilisateur = 'etudiant' | 'professeur';
+export type ModeEvaluation = 'test' | 'examen';
+=======
+>>>>>>> origin/main
