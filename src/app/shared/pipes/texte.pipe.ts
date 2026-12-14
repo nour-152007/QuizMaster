@@ -2,7 +2,7 @@ import { Pipe, PipeTransform, inject } from '@angular/core';
 import { Texte } from '../models/quiz.model';
 import { I18nService } from '../../core/services/i18n.service';
 
-@Pipe({ name: 'texte', standalone: true, pure: false })
+@Pipe({ name: 'texte', pure: false })
 export class TextePipe implements PipeTransform {
   private readonly i18n = inject(I18nService);
 

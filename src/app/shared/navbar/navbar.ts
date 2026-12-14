@@ -6,54 +6,51 @@ import { I18nService } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-navbar',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive, LangueSelector],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
-feature/quiz-creation
   readonly i18n = inject(I18nService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  readonly sombre = signal(this.isBrowser && localStorage.getItem('theme') === 'sombre');
+
+  readonly sombre = signal(this.isBrowser && this.readInitialTheme());
+  darkMode = this.sombre();
 
   constructor() {
     effect(() => {
       const actif = this.sombre();
+      this.darkMode = actif;
       if (!this.isBrowser) return;
+
       document.body.classList.toggle('sombre', actif);
-      localStorage.setItem('theme', actif ? 'sombre' : 'clair');
+      document.documentElement.classList.toggle('dark-mode', actif);
+      try {
+        localStorage.setItem('theme', actif ? 'sombre' : 'clair');
+        localStorage.setItem('quizmaster.theme', actif ? 'dark' : 'light');
+      } catch (error) {
+        console.warn('Could not save the theme preference:', error);
+      }
     });
   }
 
-  basculer() {
+  basculer(): void {
     this.sombre.update((v) => !v);
   }
-}
-
-  constructor(readonly i18n: I18nService) {}
-
-  darkMode = this.readDarkMode();
 
   toggleTheme(): void {
-    this.darkMode = !this.darkMode;
-    document.documentElement.classList.toggle('dark-mode', this.darkMode);
-    try {
-      localStorage.setItem('quizmaster.theme', this.darkMode ? 'dark' : 'light');
-    } catch (error) {
-      console.warn('Could not save the theme preference:', error);
-    }
+    this.basculer();
   }
 
-  private readDarkMode(): boolean {
+  private readInitialTheme(): boolean {
     if (typeof localStorage === 'undefined') return false;
     try {
-      const isDark = localStorage.getItem('quizmaster.theme') === 'dark';
-      if (isDark) document.documentElement.classList.add('dark-mode');
-      return isDark;
+      return (
+        localStorage.getItem('theme') === 'sombre' ||
+        localStorage.getItem('quizmaster.theme') === 'dark'
+      );
     } catch {
       return false;
     }
   }
 }
- main

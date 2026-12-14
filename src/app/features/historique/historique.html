@@ -1,77 +1,8 @@
 <section class="historique">
-  <header class="entete">
-    <h1>📜 Historique</h1>
-    <p>Tes 10 dernières parties</p>
-  </header>
-
+  <header class="entete"><h1>{{ i18n.t('historique.title') }}</h1><p>{{ i18n.t('historique.subtitle') }}</p></header>
   @if (parties().length > 0) {
-    <div class="stats">
-      <div class="stat">
-        <span class="valeur">{{ stats().nombre }}</span>
-        <span class="libelle">Parties</span>
-      </div>
-      <div class="stat">
-        <span class="valeur">{{ stats().moyenne }} %</span>
-        <span class="libelle">Moyenne</span>
-      </div>
-      <div class="stat">
-        <span class="valeur">{{ stats().meilleur }} %</span>
-        <span class="libelle">Meilleur score</span>
-      </div>
-    </div>
-
-    <div class="outils">
-      <label class="filtre">
-        <span>Quiz :</span>
-        <select (change)="choisir($event)">
-          <option value="tous">Tous les quiz</option>
-          @for (q of quizzes(); track q.id) {
-            <option [value]="q.id">{{ q.titre }}</option>
-          }
-        </select>
-      </label>
-      <button type="button" class="btn danger" (click)="effacer()">🗑️ Effacer</button>
-    </div>
-
-    <ul class="liste">
-      @for (p of affichees(); track p.date) {
-        <li class="partie {{ niveau(p) }}">
-          <span class="anneau" [style.--taux]="pourcentage(p)">
-            <span>{{ pourcentage(p) }}%</span>
-          </span>
-          <span class="infos">
-            <strong class="titre">{{ p.quizTitre }}</strong>
-            <span class="meta">
-              @if (p.pseudo) {
-                👤 {{ p.pseudo }} ·
-              }
-              📅 {{ p.date | date: 'dd/MM/yyyy HH:mm' }}
-            </span>
-          </span>
-          <span class="score">{{ p.score }}/{{ p.total }}</span>
-        </li>
-      }
-    </ul>
-  } @else {
-    <div class="etat-vide">
-      <div class="illustration" aria-hidden="true">
-        <span class="cercle c1"></span>
-        <span class="cercle c2"></span>
-        <span class="icone">📜</span>
-      </div>
-      <h2>Ton historique est vide</h2>
-      <p>
-        Dès que tu auras terminé un quiz, tes parties s’afficheront ici avec ton score,
-        ta progression et la date.
-      </p>
-
-      <ol class="etapes">
-        <li><span class="num">1</span> Choisis un quiz dans le catalogue</li>
-        <li><span class="num">2</span> Réponds avant la fin du chronomètre</li>
-        <li><span class="num">3</span> Retrouve ton score et ta progression ici</li>
-      </ol>
-
-      <a class="btn" routerLink="/catalogue">🚀 Commencer un quiz</a>
-    </div>
-  }
+    <div class="stats"><div class="stat"><span class="valeur">{{ stats().nombre }}</span><span class="libelle">{{ i18n.t('historique.parties') }}</span></div><div class="stat"><span class="valeur">{{ stats().moyenne }} %</span><span class="libelle">{{ i18n.t('historique.average') }}</span></div><div class="stat"><span class="valeur">{{ stats().meilleur }} %</span><span class="libelle">{{ i18n.t('historique.best') }}</span></div></div>
+    <div class="outils"><label class="filtre"><span>{{ i18n.t('historique.quiz') }} :</span><select (change)="choisir($event)"><option value="tous">{{ i18n.t('historique.all') }}</option>@for (q of quizzes(); track q.id) {<option [value]="q.id">{{ q.titre }}</option>}</select></label><button type="button" class="btn danger" (click)="effacer()">{{ i18n.t('historique.clear') }}</button></div>
+    <ul class="liste">@for (p of affichees(); track p.date) {<li class="partie {{ niveau(p) }}"><span class="anneau" [style.--taux]="pourcentage(p)"><span>{{ pourcentage(p) }}%</span></span><span class="infos"><strong class="titre">{{ p.quizTitre }}</strong><span class="meta">{{ p.date | date: 'dd/MM/yyyy HH:mm' }}</span></span><span class="score">{{ p.score }}/{{ p.total }}</span></li>}</ul>
+  } @else { <div class="vide"><span class="grand">◌</span><h2>{{ i18n.t('historique.empty_title') }}</h2><p>{{ i18n.t('historique.empty_text') }}</p><a class="btn" routerLink="/catalogue">{{ i18n.t('historique.start') }}</a></div> }
 </section>

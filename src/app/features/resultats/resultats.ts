@@ -4,6 +4,7 @@ import { ClassementService } from '../../core/services/classement.service';
 import { HistoriqueService } from '../../core/services/historique.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { Resultat } from '../../shared/models/quiz.model';
+import { I18nService } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-resultats',
@@ -12,6 +13,7 @@ import { Resultat } from '../../shared/models/quiz.model';
   templateUrl: './resultats.html',
 })
 export class Resultats {
+  readonly i18n = inject(I18nService);
   private readonly quizService = inject(QuizService);
   private readonly historique = inject(HistoriqueService);
   private readonly classement = inject(ClassementService);

@@ -2,64 +2,13 @@
   <section class="resultats">
     <div class="hero {{ niveau() }}">
       <p class="quiz">{{ r.quizTitre }}</p>
-      @if (r.pseudo) {
-        <p class="joueur">👤 {{ r.pseudo }}</p>
-      }
-
-      <div class="jauge" [style.--taux]="r.tauxReussite">
-        <div class="interieur">
-          <span class="pct">{{ r.tauxReussite }}%</span>
-          <span class="fraction">{{ r.score }}/{{ r.total }}</span>
-        </div>
-      </div>
-
-      <h1>{{ message().icone }} {{ message().titre }}</h1>
-      <p class="sous">{{ message().texte }}</p>
+      @if (r.pseudo) { <p class="joueur">{{ i18n.t('resultats.joueur') }} : {{ r.pseudo }}</p> }
+      <div class="jauge" [style.--taux]="r.tauxReussite"><div class="interieur"><span class="pct">{{ r.tauxReussite }}%</span><span class="fraction">{{ r.score }}/{{ r.total }}</span></div></div>
+      <h1>{{ message().titre }}</h1><p class="sous">{{ message().texte }}</p>
     </div>
-
-    <div class="stats">
-      <div class="stat juste">
-        <span class="valeur">{{ stats().justes }}</span>
-        <span class="libelle">✅ Justes</span>
-      </div>
-      <div class="stat fausse">
-        <span class="valeur">{{ stats().fausses }}</span>
-        <span class="libelle">❌ Fausses</span>
-      </div>
-      <div class="stat sans">
-        <span class="valeur">{{ stats().sansReponse }}</span>
-        <span class="libelle">⏱️ Sans réponse</span>
-      </div>
-    </div>
-
-    <h2>Détail des réponses</h2>
-    <ol class="details">
-      @for (d of details(); track d.numero) {
-        <li [class.juste]="d.correcte" [class.faux]="!d.correcte">
-          <span class="icone">{{ d.correcte ? '✔' : '✘' }}</span>
-          <div class="contenu">
-            <p class="question">{{ d.numero }}. {{ d.texte }}</p>
-            <p class="reponse">Ta réponse : {{ d.choixJoueur }}</p>
-            @if (!d.correcte) {
-              <p class="bonne">Bonne réponse : {{ d.bonneReponse }}</p>
-            }
-          </div>
-        </li>
-      }
-    </ol>
-
-    <div class="boutons">
-      <a class="btn principal" [routerLink]="['/quiz', r.quizId]">🔁 Rejouer</a>
-      <a class="btn" routerLink="/classement">🏆 Classement</a>
-      <a class="btn" routerLink="/historique">📜 Historique</a>
-      <a class="btn" routerLink="/catalogue">📚 Retour au catalogue</a>
-    </div>
+    <div class="stats"><div class="stat juste"><span class="valeur">{{ stats().justes }}</span><span class="libelle">{{ i18n.t('resultats.justes') }}</span></div><div class="stat fausse"><span class="valeur">{{ stats().fausses }}</span><span class="libelle">{{ i18n.t('resultats.fausses') }}</span></div><div class="stat sans"><span class="valeur">{{ stats().sansReponse }}</span><span class="libelle">{{ i18n.t('resultats.sans_reponse') }}</span></div></div>
+    <h2>{{ i18n.t('resultats.details') }}</h2>
+    <ol class="details">@for (d of details(); track d.numero) {<li [class.juste]="d.correcte" [class.faux]="!d.correcte"><span class="icone">{{ d.correcte ? '✓' : '×' }}</span><div class="contenu"><p class="question">{{ d.numero }}. {{ d.texte }}</p><p class="reponse">{{ i18n.t('resultats.votre_reponse') }} : {{ d.choixJoueur }}</p>@if (!d.correcte) {<p class="bonne">{{ i18n.t('resultats.bonne_reponse') }} : {{ d.bonneReponse }}</p>}</div></li>}</ol>
+    <div class="boutons"><a class="btn principal" [routerLink]="['/quiz', r.quizId]">{{ i18n.t('resultats.rejouer') }}</a><a class="btn" routerLink="/classement">{{ i18n.t('navbar.leaderboard') }}</a><a class="btn" routerLink="/historique">{{ i18n.t('navbar.history') }}</a><a class="btn" routerLink="/catalogue">{{ i18n.t('resultats.back') }}</a></div>
   </section>
-} @else {
-  <section class="resultats vide">
-    <span class="grand">🎯</span>
-    <h1>Aucun résultat à afficher</h1>
-    <p>Joue d’abord un quiz pour voir ton score ici.</p>
-    <a class="btn principal" routerLink="/catalogue">Aller au catalogue</a>
-  </section>
-}
+} @else { <section class="resultats vide"><h1>{{ i18n.t('resultats.title') }}</h1><p>{{ i18n.t('resultats.missing') }}</p><a class="btn principal" routerLink="/catalogue">{{ i18n.t('resultats.back') }}</a></section> }

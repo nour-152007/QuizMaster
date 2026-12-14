@@ -3,7 +3,6 @@ import { I18nService, Langue } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-langue-selector',
-  standalone: true,
   templateUrl: './langue-selector.html',
   styleUrl: './langue-selector.css',
 })

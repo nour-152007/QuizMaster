@@ -1,5 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/services/i18n.service';
 
 @Component({
   selector: 'app-formulaire-question',
@@ -8,6 +9,7 @@ import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
   styleUrl: './formulaire-question.scss',
 })
 export class FormulaireQuestion {
+  readonly i18n = inject(I18nService);
   question = input.required<FormGroup>();
   numero = input.required<number>();
   supprimer = output<void>();

@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HistoriqueService } from '../../core/services/historique.service';
 import { Resultat } from '../../shared/models/quiz.model';
+import { I18nService } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-historique',
@@ -11,6 +12,7 @@ import { Resultat } from '../../shared/models/quiz.model';
   templateUrl: './historique.html',
 })
 export class Historique {
+  readonly i18n = inject(I18nService);
   private readonly historique = inject(HistoriqueService);
 
   // Toutes les parties enregistrées (la plus récente en premier)
