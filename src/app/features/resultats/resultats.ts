@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ClassementService } from '../../core/services/classement.service';
 import { HistoriqueService } from '../../core/services/historique.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { Resultat } from '../../shared/models/quiz.model';
-import { ClassementService } from '../../core/services/classement.service';
 
 @Component({
   selector: 'app-resultats',
@@ -41,12 +41,35 @@ export class Resultats {
     });
   });
 
+  // Nombre de réponses justes, fausses et sans réponse
+  readonly stats = computed(() => {
+    const reponses = this.resultat()?.reponses ?? [];
+    const justes = reponses.filter((x) => x.correcte).length;
+    const sansReponse = reponses.filter((x) => x.choixIndex === null).length;
+    return { justes, sansReponse, fausses: reponses.length - justes - sansReponse };
+  });
+
+  // Niveau de performance : change la couleur de la bannière
+  readonly niveau = computed<'bon' | 'moyen' | 'faible'>(() => {
+    const taux = this.resultat()?.tauxReussite ?? 0;
+    return taux >= 70 ? 'bon' : taux >= 40 ? 'moyen' : 'faible';
+  });
+
+  // Message d'encouragement selon le niveau
+  readonly message = computed(() => {
+    const taux = this.resultat()?.tauxReussite ?? 0;
+    if (taux >= 90) return { icone: '🏆', titre: 'Excellent !', texte: 'Un sans-faute ou presque, bravo.' };
+    if (taux >= 70) return { icone: '🎉', titre: 'Très bien !', texte: 'Tu maîtrises bien ce sujet.' };
+    if (taux >= 40) return { icone: '👍', titre: 'Pas mal !', texte: 'Encore un petit effort pour progresser.' };
+    return { icone: '💪', titre: 'Courage !', texte: 'Rejoue pour t’améliorer, tu vas y arriver.' };
+  });
+
   constructor() {
     // Si la page est rechargée, la liste des quiz est vide : on la recharge
     if (this.quizService.quizzes().length === 0) {
       this.quizService.loadQuizzes().subscribe();
     }
-    
+
     // On garde cette partie dans l'historique et le classement (sans doublon si la page est rechargée)
     const r = this.resultat();
     if (r) {
