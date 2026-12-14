@@ -1,0 +1,67 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { HistoriqueService } from '../../core/services/historique.service';
+import { Resultat } from '../../shared/models/quiz.model';
+
+@Component({
+  selector: 'app-historique',
+  imports: [DatePipe, RouterLink],
+  styleUrl: './historique.scss',
+  templateUrl: './historique.html',
+})
+export class Historique {
+  private readonly historique = inject(HistoriqueService);
+
+  // Toutes les parties enregistrées (la plus récente en premier)
+  readonly parties = this.historique.parties;
+
+  // Quiz choisi dans le filtre ('tous' = pas de filtre)
+  readonly filtre = signal<number | 'tous'>('tous');
+
+  // Liste des quiz déjà joués, pour remplir le filtre sans doublon
+  readonly quizzes = computed(() => {
+    const vus = new Map<number, string>();
+    for (const p of this.parties()) vus.set(p.quizId, p.quizTitre);
+    return [...vus].map(([id, titre]) => ({ id, titre }));
+  });
+
+  // Parties à afficher selon le filtre
+  readonly affichees = computed(() => {
+    const f = this.filtre();
+    return f === 'tous' ? this.parties() : this.parties().filter((p) => p.quizId === f);
+  });
+
+  // Statistiques des parties affichées
+  readonly stats = computed(() => {
+    const taux = this.affichees().map((p) => this.pourcentage(p));
+    if (taux.length === 0) return { nombre: 0, moyenne: 0, meilleur: 0 };
+    return {
+      nombre: taux.length,
+      moyenne: Math.round(taux.reduce((a, b) => a + b, 0) / taux.length),
+      meilleur: Math.max(...taux),
+    };
+  });
+
+  pourcentage(p: Resultat): number {
+    return p.total > 0 ? Math.round((p.score / p.total) * 100) : 0;
+  }
+
+  // Couleur de l'anneau : bon (70 % et +), moyen (40 % et +), faible
+  niveau(p: Resultat): 'bon' | 'moyen' | 'faible' {
+    const taux = this.pourcentage(p);
+    return taux >= 70 ? 'bon' : taux >= 40 ? 'moyen' : 'faible';
+  }
+
+  choisir(event: Event): void {
+    const valeur = (event.target as HTMLSelectElement).value;
+    this.filtre.set(valeur === 'tous' ? 'tous' : Number(valeur));
+  }
+
+  effacer(): void {
+    if (confirm('Effacer tout l’historique ?')) {
+      this.historique.effacer();
+      this.filtre.set('tous');
+    }
+  }
+}

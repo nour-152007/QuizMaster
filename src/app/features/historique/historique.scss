@@ -1,0 +1,182 @@
+.historique {
+  max-width: 46rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.entete {
+  text-align: center;
+
+  h1 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0.3rem 0 0;
+    color: #5b6577;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #14213d, #2458a6);
+  color: #fff;
+}
+
+.valeur {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.libelle {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.filtre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+
+  select {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #dce3ef;
+    border-radius: 0.5rem;
+    background: #fff;
+    font: inherit;
+  }
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.partie {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid #dce3ef;
+  box-shadow: 0 0.3rem 1rem rgba(20, 33, 61, 0.05);
+}
+
+// L'anneau se remplit selon le taux de réussite (--taux vient du HTML)
+.anneau {
+  --couleur: #2e9e5b;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--couleur) calc(var(--taux) * 1%), #dce3ef 0);
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+}
+
+.partie.moyen .anneau {
+  --couleur: #e8a317;
+}
+
+.partie.faible .anneau {
+  --couleur: #d64545;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  color: #5b6577;
+  font-size: 0.85rem;
+}
+
+.score {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #28416e;
+}
+
+.vide {
+  text-align: center;
+  padding: 2rem 0;
+
+  .grand {
+    font-size: 3rem;
+  }
+
+  p {
+    color: #5b6577;
+  }
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #14213d;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+
+  &.danger {
+    background: #d64545;
+  }
+}
+
+@media (max-width: 480px) {
+  .valeur {
+    font-size: 1.3rem;
+  }
+
+  .partie {
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+}

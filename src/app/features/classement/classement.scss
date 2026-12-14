@@ -1,0 +1,183 @@
+.classement {
+  max-width: 46rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.entete {
+  text-align: center;
+
+  h1 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0.3rem 0 0;
+    color: #5b6577;
+  }
+}
+
+.carte {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid #dce3ef;
+  box-shadow: 0 0.4rem 1.2rem rgba(20, 33, 61, 0.06);
+}
+
+.carte-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0 auto 0 0;
+    font-size: 1.25rem;
+  }
+}
+
+.puce {
+  padding: 0.2rem 0.7rem;
+  border-radius: 99rem;
+  background: #e7ecf5;
+  color: #28416e;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  &.difficulte {
+    background: #14213d;
+    color: #fff;
+  }
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.marche {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.8rem 0.4rem;
+  border-radius: 0.8rem 0.8rem 0 0;
+  border-top: 0.3rem solid;
+  background: linear-gradient(#f5f7fb, #e7ecf5);
+  text-align: center;
+}
+
+// Le 1er au milieu, le 2e à gauche, le 3e à droite
+.rang-1 { order: 2; min-height: 12rem; border-color: #f4c542; }
+.rang-2 { order: 1; min-height: 10rem; border-color: #b8c1cc; }
+.rang-3 { order: 3; min-height: 8.5rem; border-color: #cd8f5a; }
+
+.medaille {
+  font-size: 1.8rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #14213d;
+  color: #fff;
+  font-weight: 800;
+
+  &.petit {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9rem;
+  }
+}
+
+.pseudo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.score {
+  font-weight: 800;
+  color: #28416e;
+}
+
+.date {
+  color: #5b6577;
+  font-size: 0.75rem;
+}
+
+.suite {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+
+  li {
+    display: grid;
+    grid-template-columns: 1.5rem 2rem 1fr 4rem auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.6rem;
+    background: #f5f7fb;
+  }
+}
+
+.rang {
+  font-weight: 800;
+  color: #5b6577;
+}
+
+.nom {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.barre {
+  height: 0.5rem;
+  border-radius: 99rem;
+  background: #dce3ef;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: #2458a6;
+  }
+}
+
+.vide {
+  text-align: center;
+  padding: 0.5rem 0;
+
+  .grand {
+    font-size: 2.5rem;
+  }
+
+  p {
+    color: #5b6577;
+  }
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.5rem;
+  background: #14213d;
+  color: #fff;
+  text-decoration: none;
+}
