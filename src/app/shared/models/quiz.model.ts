@@ -1,10 +1,12 @@
 export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
+export type RoleUtilisateur = 'etudiant' | 'professeur';
+export type ModeEvaluation = 'test' | 'examen';
 
 export interface Question {
   id: number;
   texte: string;
-  choix: string[];        // always 4 choices
-  bonneReponse: number;   // index (0 to 3) of the correct choice
+  choix: string[];
+  bonneReponse: number;
   explication?: string;
 }
 
@@ -16,14 +18,12 @@ export interface Quiz {
   questions: Question[];
 }
 
-// One answer given by the player
 export interface Reponse {
   questionId: number;
-  choixIndex: number | null; // null = no answer (time ran out)
+  choixIndex: number | null;
   correcte: boolean;
 }
 
-// What my module sends to the Results page
 export interface Resultat {
   quizId: number;
   evaluationId: string;
@@ -32,31 +32,17 @@ export interface Resultat {
   pseudo?: string;
   score: number;
   total: number;
-  tauxReussite: number;     // percentage, 0 to 100
+  tauxReussite: number;
   reponses: Reponse[];
-  date: string;             // ISO date
+  date: string;
 }
 
-<<<<<<< HEAD
 export interface EntreeClassement {
   id: string;
   quizId: number;
-  apogee: string;
-=======
-
-
-// Une ligne du classement (Top 5 par quiz)
-export interface EntreeClassement {
-  quizId: number;
+  apogee?: string;
   pseudo: string;
->>>>>>> origin/main
   score: number;
   total: number;
   date: string;
 }
-<<<<<<< HEAD
-
-export type RoleUtilisateur = 'etudiant' | 'professeur';
-export type ModeEvaluation = 'test' | 'examen';
-=======
->>>>>>> origin/main
