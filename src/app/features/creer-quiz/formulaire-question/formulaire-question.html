@@ -1,18 +1,76 @@
-<fieldset [formGroup]="question()">
-  <legend>{{ i18n.t('creer.question') }} {{ numero() }}</legend>
-  <input formControlName="enonce" [placeholder]="i18n.t('creer.enonce')">
-  @if (enonce.touched && enonce.invalid) { <p class="erreur">{{ i18n.t('creer.err_enonce') }}</p> }
-  <div formArrayName="choix">
-    @for (c of choix.controls; track c) { <input [formControlName]="$index" [placeholder]="i18n.t('creer.choix') + ' ' + ($index + 1)"> }
+<fieldset class="question-card" [formGroup]="question()">
+  <div class="question-entete">
+    <div class="question-titre">
+      <span class="num" aria-hidden="true">{{ numero() }}</span>
+      <legend>{{ i18n.t('creer.question') }} {{ numero() }}</legend>
+    </div>
+
+    <div class="question-meta">
+      @if (indexBonneReponse !== null) {
+        <span class="badge-reponse definie">
+          ✓ {{ i18n.t('creer.bonne_reponse') }} : {{ i18n.t('creer.choix') }} {{ indexBonneReponse + 1 }}
+        </span>
+      } @else {
+        <span class="badge-reponse">
+          {{ i18n.t('creer.aucune_reponse') }}
+        </span>
+      }
+
+      <button
+        type="button"
+        class="supprimer"
+        [attr.aria-label]="i18n.t('creer.supprimer_aria') + ' ' + numero()"
+        (click)="supprimer.emit()">
+        🗑️ {{ i18n.t('creer.supprimer') }}
+      </button>
+    </div>
   </div>
-  @if (choixIncomplets) { <p class="erreur">{{ i18n.t('creer.err_choix_requis') }}</p> }
-  @if (choixDupliques) { <p class="erreur">{{ i18n.t('creer.err_choix_uniques') }}</p> }
-  <p class="titre-reponse">{{ i18n.t('creer.bonne_reponse') }}</p>
-  <div class="reponses">
-    @for (c of choix.controls; track c) {
-      <label class="pastille"><input type="radio" formControlName="bonneReponse" [value]="$index"><span>{{ $index + 1 }}</span></label>
+
+  <div class="champ-enonce">
+    <label class="champ-label" [for]="'enonce-' + numero()">{{ i18n.t('creer.enonce') }}</label>
+    <input
+      [id]="'enonce-' + numero()"
+      formControlName="enonce"
+      [placeholder]="i18n.t('creer.enonce')">
+    @if (enonce.touched && enonce.invalid) {
+      <p class="erreur">{{ i18n.t('creer.err_enonce') }}</p>
     }
   </div>
-  @if (bonneReponse.touched && bonneReponse.invalid) { <p class="erreur">{{ i18n.t('creer.err_bonne_reponse') }}</p> }
-  <button type="button" class="supprimer" (click)="supprimer.emit()">{{ i18n.t('creer.supprimer') }}</button>
+
+  <div class="choix-grille" formArrayName="choix">
+    @for (c of choix.controls; track c) {
+      <div class="choix-item" [class.est-correct]="indexBonneReponse === $index">
+        <label class="choix-badge" [for]="'choix-' + numero() + '-' + $index">
+          {{ $index + 1 }}
+        </label>
+        <input
+          [id]="'choix-' + numero() + '-' + $index"
+          [formControlName]="$index"
+          [attr.aria-label]="i18n.t('creer.choix') + ' ' + ($index + 1)"
+          [placeholder]="i18n.t('creer.choix') + ' ' + ($index + 1)">
+      </div>
+    }
+  </div>
+
+  @if (choixIncomplets) {
+    <p class="erreur">{{ i18n.t('creer.err_choix_requis') }}</p>
+  }
+  @if (choixDupliques) {
+    <p class="erreur">{{ i18n.t('creer.err_choix_uniques') }}</p>
+  }
+
+  <div class="reponses-bloc" role="radiogroup" [attr.aria-labelledby]="'rep-titre-' + numero()">
+    <p class="titre-reponse" [id]="'rep-titre-' + numero()">{{ i18n.t('creer.bonne_reponse') }}</p>
+    <div class="reponses">
+      @for (c of choix.controls; track c) {
+        <label class="pastille">
+          <input type="radio" formControlName="bonneReponse" [value]="$index">
+          <span>✓ {{ i18n.t('creer.choix') }} {{ $index + 1 }}</span>
+        </label>
+      }
+    </div>
+    @if (bonneReponse.touched && bonneReponse.invalid) {
+      <p class="erreur">{{ i18n.t('creer.err_bonne_reponse') }}</p>
+    }
+  </div>
 </fieldset>

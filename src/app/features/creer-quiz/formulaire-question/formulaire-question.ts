@@ -26,6 +26,11 @@ export class FormulaireQuestion {
     return this.question().get('bonneReponse')!;
   }
 
+  get indexBonneReponse(): number | null {
+    const val = this.bonneReponse.value;
+    return typeof val === 'number' ? val : null;
+  }
+
   get choixIncomplets() {
     return this.choix.controls.some((c) => c.touched && c.hasError('required'));
   }

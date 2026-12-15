@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { FormulaireQuestion } from './formulaire-question';
 
 describe('FormulaireQuestion', () => {
@@ -12,6 +13,20 @@ describe('FormulaireQuestion', () => {
 
     fixture = TestBed.createComponent(FormulaireQuestion);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput(
+      'question',
+      new FormGroup({
+        enonce: new FormControl(''),
+        choix: new FormArray([
+          new FormControl(''),
+          new FormControl(''),
+          new FormControl(''),
+          new FormControl(''),
+        ]),
+        bonneReponse: new FormControl<number | null>(null),
+      }),
+    );
+    fixture.componentRef.setInput('numero', 1);
     await fixture.whenStable();
   });
 

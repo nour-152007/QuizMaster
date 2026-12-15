@@ -1,101 +1,270 @@
-fieldset {
+:host {
+  display: block;
+}
+
+.question-card {
   min-width: 0;
-  margin: 0 0 20px;
-  padding: 20px;
-  border: 1px solid var(--couleur-bordure, #dfe4ee);
-  border-radius: 16px;
-  background: var(--couleur-carte, #ffffff);
-  box-shadow: 0 2px 8px rgba(20, 33, 61, 0.06);
-  color: var(--couleur-texte, #172033);
+  margin: 0 0 1rem;
+  padding: 1.25rem;
+  border: 1px solid #dce3ef;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 0.45rem 1.25rem rgba(20, 33, 61, 0.05);
+  color: #14213d;
+  animation: fadeSlideUp 420ms ease both;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.question-card:hover {
+  border-color: #9dc2f0;
+  box-shadow: 0 0.75rem 1.65rem rgba(20, 33, 61, 0.09);
+  transform: translateY(-2px);
+}
+
+.question-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.question-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #14213d, #2458a6);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
 legend {
-  padding: 4px 14px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #14213d;
+}
+
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-reponse {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
   border-radius: 999px;
-  background: #14213d;
-  color: white;
-  font-size: 0.85rem;
+  background: #fff5e6;
+  border: 1px solid #f0cf99;
+  color: #8a5300;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.badge-reponse.definie {
+  background: #e8f8f1;
+  border-color: #9ad8bd;
+  color: #116949;
+}
+
+.champ-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #25385d;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
 input:not([type='radio']) {
-  box-sizing: border-box;
   width: 100%;
-  margin-bottom: 10px;
-  padding: 11px 12px;
-  border: 1px solid var(--couleur-bordure, #cbd3e1);
-  border-radius: 10px;
-  background: var(--couleur-carte, #ffffff);
-  color: var(--couleur-texte, #172033);
-  font-size: 1rem;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cbd7e8;
+  border-radius: 12px;
+  background: #fbfdff;
+  color: #14213d;
+  font-size: 0.94rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 input:not([type='radio']):focus {
   outline: none;
-  border-color: #2557a7;
-  box-shadow: 0 0 0 3px rgba(37, 87, 167, 0.2);
+  border-color: #2458a6;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(36, 88, 166, 0.16);
+}
+
+.champ-enonce {
+  margin-bottom: 0.85rem;
+}
+
+.choix-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.choix-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.choix-badge {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  border-radius: 10px;
+  background: #eef3fa;
+  color: #14213d;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.choix-item.est-correct .choix-badge {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.choix-item.est-correct input {
+  border-color: #6bc497;
+  background: #f4fbf7;
+}
+
+.reponses-bloc {
+  margin-top: 0.85rem;
 }
 
 .titre-reponse {
-  margin: 14px 0 8px;
-  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  color: #25385d;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
 .reponses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
 }
 
 .pastille {
   position: relative;
+  display: block;
   cursor: pointer;
 }
 
 .pastille input {
   position: absolute;
+  width: 1px;
+  height: 1px;
   opacity: 0;
 }
 
 .pastille span {
   display: grid;
+  min-height: 40px;
+  padding: 0 0.45rem;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 2px solid var(--couleur-bordure, #cbd3e1);
-  border-radius: 50%;
+  border: 1px solid #cbd7e8;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #25385d;
+  font-size: 0.82rem;
   font-weight: 700;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.pastille:hover span {
+  border-color: #2458a6;
+  background: #f3f7ff;
+  transform: translateY(-1px);
 }
 
 .pastille input:checked + span {
   border-color: #15803d;
   background: #15803d;
-  color: white;
+  color: #ffffff;
 }
 
 .pastille input:focus-visible + span {
-  box-shadow: 0 0 0 3px rgba(37, 87, 167, 0.35);
+  outline: 3px solid #f0a63c;
+  outline-offset: 2px;
 }
 
 .supprimer {
-  margin-top: 16px;
-  padding: 8px 14px;
-  border: 1px solid #dc2626;
+  padding: 0.42rem 0.78rem;
+  border: 1px solid #e6b4b8;
   border-radius: 10px;
-  background: transparent;
-  color: #dc2626;
+  background: #fff6f6;
+  color: #a61d29;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
 .supprimer:hover {
-  background: #dc2626;
-  color: white;
+  background: #b4232f;
+  border-color: #b4232f;
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .erreur {
-  margin: 0 0 10px;
-  color: #dc2626;
-  font-size: 0.875rem;
+  margin: 0.35rem 0 0;
+  color: #b4232f;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .question-card {
+    padding: 1rem;
+  }
+
+  .choix-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .reponses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-card {
+    animation: none;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

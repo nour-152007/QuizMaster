@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormArray, FormGroup } from '@angular/forms';
 import { ListeQuestions } from './liste-questions';
 
 describe('ListeQuestions', () => {
@@ -12,6 +13,7 @@ describe('ListeQuestions', () => {
 
     fixture = TestBed.createComponent(ListeQuestions);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('questions', new FormArray<FormGroup>([]));
     await fixture.whenStable();
   });
 
