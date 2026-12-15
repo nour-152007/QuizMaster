@@ -1,33 +1,18 @@
 <fieldset [formGroup]="question()">
-  <legend>Question {{ numero() }}</legend>
-
-  <input formControlName="enonce" placeholder="Énoncé">
-  @if (enonce.touched && enonce.invalid) {
-    <p class="erreur">L'énoncé est obligatoire.</p>
-  }
-
+  <legend>{{ i18n.t('creer.question') }} {{ numero() }}</legend>
+  <input formControlName="enonce" [placeholder]="i18n.t('creer.enonce')">
+  @if (enonce.touched && enonce.invalid) { <p class="erreur">{{ i18n.t('creer.err_enonce') }}</p> }
   <div formArrayName="choix">
+    @for (c of choix.controls; track c) { <input [formControlName]="$index" [placeholder]="i18n.t('creer.choix') + ' ' + ($index + 1)"> }
+  </div>
+  @if (choixIncomplets) { <p class="erreur">{{ i18n.t('creer.err_choix_requis') }}</p> }
+  @if (choixDupliques) { <p class="erreur">{{ i18n.t('creer.err_choix_uniques') }}</p> }
+  <p class="titre-reponse">{{ i18n.t('creer.bonne_reponse') }}</p>
+  <div class="reponses">
     @for (c of choix.controls; track c) {
-      <input [formControlName]="$index" placeholder="Choix {{ $index + 1 }}">
+      <label class="pastille"><input type="radio" formControlName="bonneReponse" [value]="$index"><span>{{ $index + 1 }}</span></label>
     }
   </div>
-  @if (choixIncomplets) {
-    <p class="erreur">Les 4 choix doivent être remplis.</p>
-  }
-  @if (choixDupliques) {
-    <p class="erreur">Les 4 choix doivent être différents.</p>
-  }
-
-  <p>Bonne réponse :</p>
-  @for (c of choix.controls; track c) {
-    <label>
-      <input type="radio" formControlName="bonneReponse" [value]="$index">
-      {{ $index + 1 }}
-    </label>
-  }
-  @if (bonneReponse.touched && bonneReponse.invalid) {
-    <p class="erreur">Choisis la bonne réponse.</p>
-  }
-
-  <button type="button" (click)="supprimer.emit()">Supprimer</button>
+  @if (bonneReponse.touched && bonneReponse.invalid) { <p class="erreur">{{ i18n.t('creer.err_bonne_reponse') }}</p> }
+  <button type="button" class="supprimer" (click)="supprimer.emit()">{{ i18n.t('creer.supprimer') }}</button>
 </fieldset>

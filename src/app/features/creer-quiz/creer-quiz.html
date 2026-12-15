@@ -1,32 +1,50 @@
-<h1>Créer un quiz</h1>
+<header class="entete">
+  <svg class="logo" viewBox="0 0 64 64" width="56" height="56" role="img" [attr.aria-label]="i18n.t('creer.logo_aria')">
+    <rect width="64" height="64" rx="16" fill="#14213d" />
+    <path d="M32 12l5.5 13.5L52 27l-11 9.5L44 51l-12-7.5L20 51l3-14.5L12 27l14.5-1.5z" fill="#3b9dff" />
+  </svg>
+  <h1>{{ i18n.t('creer.titre') }}</h1>
+  <p class="sous-titre">{{ i18n.t('creer.sous_titre') }}</p>
+</header>
 
 <form [formGroup]="form" (ngSubmit)="enregistrer()">
-  <input formControlName="titre" placeholder="Titre">
-  @if (titre.touched && titre.invalid) {
-    <p class="erreur">
-      @if (titre.hasError('required')) {
-        Le titre est obligatoire.
-      } @else {
-        Le titre ne peut pas contenir que des espaces.
-      }
-    </p>
-  }
-
-  <select formControlName="categorie">
-    <option value="" disabled>Choisir une catégorie</option>
-    @for (c of categories; track c) {
-      <option [value]="c">{{ c }}</option>
+  <section class="carte">
+    <label for="titre">{{ i18n.t('creer.titre_quiz') }}</label>
+    <input id="titre" formControlName="titre" [placeholder]="i18n.t('creer.titre_placeholder')">
+    @if (titre.touched && titre.invalid) {
+      <p class="erreur">
+        @if (titre.hasError('required')) {
+          {{ i18n.t('creer.err_titre_requis') }}
+        } @else {
+          {{ i18n.t('creer.err_titre_espaces') }}
+        }
+      </p>
     }
-  </select>
-  @if (categorie.touched && categorie.invalid) {
-    <p class="erreur">Choisis une catégorie.</p>
-  }
 
-  <select formControlName="difficulte">
-    <option>Facile</option>
-    <option>Moyen</option>
-    <option>Difficile</option>
-  </select>
+    <div class="ligne">
+      <div class="champ">
+        <label for="categorie">{{ i18n.t('creer.categorie') }}</label>
+        <select id="categorie" formControlName="categorie">
+          <option value="" disabled>{{ i18n.t('creer.choisir_categorie') }}</option>
+          @for (c of categories; track c.cle) {
+            <option [value]="c.valeur">{{ i18n.t(c.cle) }}</option>
+          }
+        </select>
+        @if (categorie.touched && categorie.invalid) {
+          <p class="erreur">{{ i18n.t('creer.err_categorie') }}</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="difficulte">{{ i18n.t('creer.difficulte') }}</label>
+        <select id="difficulte" formControlName="difficulte">
+          @for (d of difficultes; track d.cle) {
+            <option [value]="d.valeur">{{ i18n.t(d.cle) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </section>
 
   <app-liste-questions
     [questions]="questions"
@@ -34,8 +52,8 @@
     (supprimer)="supprimerQuestion($event)" />
 
   @if (questions.hasError('minQuestions')) {
-    <p class="erreur">Il faut au moins 5 questions.</p>
+    <p class="erreur">{{ i18n.t('creer.err_min_questions') }}</p>
   }
 
-  <button type="submit">Enregistrer</button>
+  <button type="submit" class="enregistrer">{{ i18n.t('creer.enregistrer') }}</button>
 </form>

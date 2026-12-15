@@ -1,19 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+
 :root {
   --qm-ink: #18223d;
   --qm-muted: #65708a;
   --qm-primary: #635bff;
   --qm-primary-dark: #4b45cc;
   --qm-secondary: #18b6a4;
+  --qm-surface: #ffffff;
   --qm-page: #f6f7fc;
-  --qm-surface: #fff;
   --qm-border: #e5e8f2;
-  --qm-shadow: 0 1.25rem 3rem rgba(34, 43, 82, .09);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --qm-shadow: 0 1.25rem 3rem rgba(34, 43, 82, 0.09);
+
+  --couleur-fond: #f5f7fb;
+  --couleur-carte: #ffffff;
+  --couleur-champ: #ffffff;
+  --couleur-texte: #172033;
+  --couleur-texte-doux: #5b667a;
+  --couleur-bordure: #cbd3e1;
+  --couleur-accent: #2557a7;
+  --couleur-accent-survol: #1d4687;
+  --couleur-erreur: #dc2626;
+  --couleur-succes: #15803d;
+
+  font-family: "Playfair Display", Georgia, serif;
   color: var(--qm-ink);
+  background: var(--qm-page);
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { min-width: 320px; margin: 0; background: radial-gradient(circle at 8% 0%, rgba(99, 91, 255, .08), transparent 24rem), var(--qm-page); }
-button, input, select, textarea { font: inherit; }
-:focus-visible { outline: 3px solid #f0a63c; outline-offset: 3px; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--couleur-texte);
+  background: linear-gradient(
+    -45deg,
+    #ffffff,
+    #dbeafe,
+    #60a5fa,
+    #ffffff,
+    #2563eb
+  );
+  background-size: 400% 400%;
+  animation: blueFlow 12s ease infinite;
+}
+
+body.sombre {
+  --couleur-fond: #0a1330;
+  --couleur-carte: #111f4a;
+  --couleur-champ: #0c1738;
+  --couleur-texte: #f1f5ff;
+  --couleur-texte-doux: #9db0d8;
+  --couleur-bordure: #243574;
+  --couleur-accent: #4f8cff;
+  --couleur-accent-survol: #3b78ec;
+  --couleur-erreur: #ff7b7b;
+  --couleur-succes: #22c55e;
+  background: var(--couleur-fond);
+  animation: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #f0a63c;
+  outline-offset: 3px;
+}
+
+@keyframes blueFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}

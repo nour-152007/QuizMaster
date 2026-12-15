@@ -1,21 +1,24 @@
 export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
-export type RoleUtilisateur = 'etudiant' | 'professeur';
 export type ModeEvaluation = 'test' | 'examen';
+export type RoleUtilisateur = 'etudiant' | 'professeur';
+
+export type Texte = string | { fr: string; ar?: string; en?: string };
 
 export interface Question {
   id: number;
-  texte: string;
-  choix: string[];
+  texte: Texte;
+  choix: Texte[];
   bonneReponse: number;
-  explication?: string;
+  explication?: Texte;
 }
 
 export interface Quiz {
   id: number;
-  titre: string;
-  categorie: string;
+  titre: Texte;
+  categorie: Texte;
   difficulte: Difficulte;
   questions: Question[];
+  passage?: Texte;
 }
 
 export interface Reponse {
@@ -39,8 +42,8 @@ export interface Resultat {
 
 export interface EntreeClassement {
   id: string;
-  quizId: number;
   apogee?: string;
+  quizId: number;
   pseudo: string;
   score: number;
   total: number;

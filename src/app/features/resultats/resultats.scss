@@ -1,4 +1,5 @@
 .resultats {
+  font-family: "Playfair Display", Georgia, serif;
   max-width: 44rem;
   margin: 1.5rem auto 3rem;
   padding: 0 1rem;
@@ -22,7 +23,7 @@
 
   &.moyen {
     --couleur: #c98a0a;
-  }
+  }       
 
   &.faible {
     --couleur: #b03a3a;
@@ -255,3 +256,5 @@
     font-size: 2rem;
   }
 }
+
+

@@ -1,9 +1,17 @@
 button {
+  display: block;
   width: 100%;
-  padding: 10px;
-  border: 2px dashed #4f46e5;
-  border-radius: 8px;
-  background: white;
-  color: #4f46e5;
+  margin-top: 4px;
+  padding: 12px;
+  border: 2px dashed #2557a7;
+  border-radius: 12px;
+  background: transparent;
+  color: #2557a7;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
+}
+
+button:hover {
+  background: rgba(37, 87, 167, 0.08);
 }
