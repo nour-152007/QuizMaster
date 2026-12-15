@@ -21,6 +21,11 @@
       </p>
     }
 
+    <label for="code-acces">{{ i18n.t('acces.optionnel') }}</label>
+    <input id="code-acces" formControlName="codeAcces" maxlength="64" autocomplete="off"
+      (input)="codeDejaUtilise.set(false)" [attr.aria-invalid]="codeDejaUtilise()"
+      [attr.aria-describedby]="codeDejaUtilise() ? 'code-erreur' : null">
+    @if (codeDejaUtilise()) { <p id="code-erreur" class="erreur" role="alert">{{ i18n.t('acces.deja_utilise') }}</p> }
     <div class="ligne">
       <div class="champ">
         <label for="categorie">{{ i18n.t('creer.categorie') }}</label>
@@ -55,5 +60,5 @@
     <p class="erreur">{{ i18n.t('creer.err_min_questions') }}</p>
   }
 
-  <button type="submit" class="enregistrer">{{ i18n.t('creer.enregistrer') }}</button>
+  <button type="submit" class="enregistrer" [disabled]="verificationEnCours()">{{ i18n.t('creer.enregistrer') }}</button>
 </form>

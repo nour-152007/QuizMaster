@@ -18,6 +18,35 @@ export class QuizService {
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly totalQuizzes = computed(() => this.quizzesState().length);
+  private readonly accesOuverts = signal<ReadonlySet<number>>(new Set());
+
+  accesAutorise(quiz: Quiz): boolean {
+    return !quiz.codeAcces?.trim() || this.accesOuverts().has(quiz.id);
+  }
+
+  codeExiste(code: string): Observable<boolean> {
+    const normalise = code.trim().toUpperCase();
+    if (!normalise) return of(false);
+    return this.loadQuizzes().pipe(map((quizzes) =>
+      quizzes.some((quiz) => quiz.codeAcces?.trim().toUpperCase() === normalise),
+    ));
+  }
+
+  trouverParCode(code: string): Observable<Quiz | undefined> {
+    const normalise = code.trim().toUpperCase();
+    if (!normalise) return of(undefined);
+    return this.loadQuizzes().pipe(map((quizzes) => {
+      const correspondances = quizzes.filter((quiz) => quiz.codeAcces?.trim().toUpperCase() === normalise);
+      return correspondances.length === 1 ? correspondances[0] : undefined;
+    }));
+  }
+
+  ouvrirAcces(quiz: Quiz, code: string): boolean {
+    if (!quiz.codeAcces?.trim()) return true;
+    if (quiz.codeAcces.trim().toUpperCase() !== code.trim().toUpperCase()) return false;
+    this.accesOuverts.update((ids) => new Set([...ids, quiz.id]));
+    return true;
+  }
 
   loadQuizzes(): Observable<Quiz[]> {
     this.loadingState.set(true);

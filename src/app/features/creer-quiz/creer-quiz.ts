@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { I18nService } from '../../core/services/i18n.service';
@@ -31,6 +31,8 @@ export class CreerQuiz {
   private readonly quizService = inject(QuizService);
   private readonly router = inject(Router);
   readonly i18n = inject(I18nService);
+  readonly codeDejaUtilise = signal(false);
+  readonly verificationEnCours = signal(false);
 
   readonly categories = [
     { valeur: 'Développement web', cle: 'cat.web' }, { valeur: 'Bases de données', cle: 'cat.bdd' },
@@ -42,7 +44,7 @@ export class CreerQuiz {
   ];
   readonly form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]], categorie: ['', Validators.required],
-    difficulte: ['Facile', Validators.required], questions: this.fb.array<FormGroup>([], minQuestions),
+    difficulte: ['Facile', Validators.required], codeAcces: ['', Validators.maxLength(64)], questions: this.fb.array<FormGroup>([], minQuestions),
   });
 
   constructor() { for (let index = 0; index < 5; index++) this.ajouterQuestion(); }
@@ -66,13 +68,21 @@ export class CreerQuiz {
     const quiz: Quiz = {
       id: Date.now(), titre: (value.titre ?? '').trim(), categorie: value.categorie ?? '',
       difficulte: value.difficulte as Difficulte,
+      codeAcces: value.codeAcces?.trim() || undefined,
       questions: value.questions.map((question, index) => ({
         id: index + 1, texte: String(question['enonce']).trim(),
         choix: (question['choix'] as string[]).map((choice) => choice.trim()),
         bonneReponse: question['bonneReponse'] as number,
       })),
     };
-    this.quizService.addQuiz(quiz);
-    void this.router.navigate(['/catalogue']);
+    if (this.verificationEnCours()) return;
+    this.codeDejaUtilise.set(false);
+    this.verificationEnCours.set(true);
+    this.quizService.codeExiste(quiz.codeAcces ?? '').subscribe((existe) => {
+      this.verificationEnCours.set(false);
+      if (existe) { this.codeDejaUtilise.set(true); return; }
+      this.quizService.addQuiz(quiz);
+      void this.router.navigate(['/catalogue']);
+    });
   }
 }

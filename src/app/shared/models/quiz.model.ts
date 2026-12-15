@@ -19,6 +19,7 @@ export interface Quiz {
   difficulte: Difficulte;
   questions: Question[];
   passage?: Texte;
+  codeAcces?: string;
 }
 
 export interface Reponse {

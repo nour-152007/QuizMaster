@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LangueSelector } from '../langue-selector/langue-selector';
 import { I18nService } from '../../core/services/i18n.service';
+import { ProfilService } from '../../core/services/profil.service';
 
 @Component({
   selector: 'app-navbar',
@@ -12,6 +13,12 @@ import { I18nService } from '../../core/services/i18n.service';
 })
 export class Navbar {
   readonly i18n = inject(I18nService);
+  readonly profil = inject(ProfilService);
+
+  changerRole(event: Event): void {
+    const role = (event.target as HTMLSelectElement).value;
+    if (role === 'etudiant' || role === 'professeur') this.profil.changerRole(role);
+  }
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly sombre = signal(this.isBrowser && this.readInitialTheme());

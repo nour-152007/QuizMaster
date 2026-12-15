@@ -13,13 +13,23 @@
   </a>
   <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
+    <a routerLink="/acces" routerLinkActive="active">{{ i18n.t('navbar.access') }}</a>
     <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
-    <a routerLink="/creer" routerLinkActive="active">{{ i18n.translate('navbar.create') }}</a>
+    @if (profil.role() === 'professeur') {
+      <a routerLink="/creer" routerLinkActive="active">{{ i18n.translate('navbar.create') }}</a>
+    }
     <a routerLink="/historique" routerLinkActive="active">{{ i18n.translate('navbar.history') }}</a>
     <a routerLink="/classement" routerLinkActive="active">{{ i18n.translate('navbar.leaderboard') }}</a>
   </nav>
   <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-pressed]="darkMode" [attr.aria-label]="darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'">
     {{ darkMode ? '☀️' : '🌙' }}
   </button>
+  <label class="profil">
+    <span>{{ i18n.t('profil.demo') }}</span>
+    <select [value]="profil.role()" (change)="changerRole($event)">
+      <option value="etudiant">{{ i18n.t('profil.etudiant') }}</option>
+      <option value="professeur">{{ i18n.t('profil.professeur') }}</option>
+    </select>
+  </label>
   <app-langue-selector />
 </header>
