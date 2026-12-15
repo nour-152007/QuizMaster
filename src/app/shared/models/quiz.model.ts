@@ -1,21 +1,24 @@
-
 export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
 export type ModeEvaluation = 'test' | 'examen';
 export type StatutQuiz = 'brouillon' | 'publie' | 'ferme';
+export type RoleUtilisateur = 'etudiant' | 'professeur';
+export type Texte = string | { fr: string; ar?: string; en?: string };
 
 export interface Question {
   id: number;
-  texte: string;
-  choix: string[];
+  texte: Texte;
+  choix: Texte[];
   bonneReponse: number;
+  explication?: Texte;
 }
 
 export interface Quiz {
   id: number;
-  titre: string;
-  categorie: string;
+  titre: Texte;
+  categorie: Texte;
   difficulte: Difficulte;
   questions: Question[];
+  passage?: Texte;
   ownerId?: string;
   published?: boolean;
   mode?: ModeEvaluation;
@@ -31,16 +34,15 @@ export interface Quiz {
   createdAt?: string;
 }
 
-// One answer given by the player
 export interface Reponse {
   questionId: number;
   choixIndex: number | null;
   correcte: boolean;
 }
 
-// What the Passage Quiz module sends to the Results page
 export interface Resultat {
   quizId: number;
+  evaluationId?: string;
   quizTitre: string;
   pseudo?: string;
   score: number;
@@ -55,8 +57,9 @@ export interface Resultat {
   scoreVisible?: boolean;
 }
 
-// Une ligne du classement (Top 5 par quiz)
 export interface EntreeClassement {
+  id: string;
+  apogee?: string;
   quizId: number;
   pseudo: string;
   score: number;

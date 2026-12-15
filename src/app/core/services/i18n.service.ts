@@ -15,6 +15,13 @@ export class I18nService {
 
   readonly langue = this.languageState.asReadonly();
 
+  // Ajouts de compatibilité (utilisés par les pages de création et de passage du quiz)
+  readonly langues: { code: Langue; nom: string }[] = [
+    { code: 'fr', nom: 'Français' },
+    { code: 'en', nom: 'English' },
+    { code: 'ar', nom: 'العربية' },
+  ];
+
   constructor() {
     this.applyDocumentLanguage(this.languageState());
     this.loadTranslations(this.languageState());
@@ -22,6 +29,11 @@ export class I18nService {
 
   translate(key: string): string {
     return this.messagesState()[key] ?? key;
+  }
+
+  // Alias de translate()
+  t(cle: string): string {
+    return this.translate(cle);
   }
 
   setLanguage(language: Langue): void {
@@ -35,6 +47,11 @@ export class I18nService {
       }
     }
     this.loadTranslations(language);
+  }
+
+  // Alias de setLanguage()
+  changer(code: string): void {
+    if (code === 'fr' || code === 'en' || code === 'ar') this.setLanguage(code);
   }
 
   private loadTranslations(language: Langue): void {

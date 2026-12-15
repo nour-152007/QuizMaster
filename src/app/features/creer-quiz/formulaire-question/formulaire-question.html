@@ -1,16 +1,17 @@
 <fieldset [formGroup]="question()">
-  <legend>Question {{ numero() }}</legend>
-  <label [for]="'prompt-' + numero()">Question prompt</label>
-  <input [id]="'prompt-' + numero()" formControlName="enonce" placeholder="Enter the question">
-  @if (enonce.touched && enonce.invalid) {<p class="erreur">Enter the question prompt.</p>}
+  <legend>{{ i18n.translate('creer.question') }} {{ numero() }}</legend>
+  <label [for]="'prompt-' + numero()">{{ i18n.translate('creer.enonce') }}
+    <input [id]="'prompt-' + numero()" formControlName="enonce" [placeholder]="i18n.translate('creer.enonce')">
+  </label>
+  @if (enonce.touched && enonce.invalid) {<p class="erreur">{{ i18n.translate('creer.err_enonce') }}</p>}
   <div formArrayName="choix" class="choices">
-    @for (choice of choix.controls; track choice; let i = $index) {<label [for]="'choice-' + numero() + '-' + i">Answer {{ i + 1 }}<input [id]="'choice-' + numero() + '-' + i" [formControlName]="i" placeholder="Enter an answer"></label>}
+    @for (choice of choix.controls; track choice; let i = $index) {<label [for]="'choice-' + numero() + '-' + i">{{ i18n.translate('creer.choix') }} {{ i + 1 }}<input [id]="'choice-' + numero() + '-' + i" [formControlName]="i" [placeholder]="i18n.translate('creer.choix') + ' ' + (i + 1)"></label>}
   </div>
-  @if (choixIncomplets) {<p class="erreur">Fill in all four answers.</p>}
-  @if (choixDupliques) {<p class="erreur">Answers must be different.</p>}
-  <fieldset class="correct-answer"><legend>Select the correct answer</legend>
-    @for (choice of choix.controls; track choice; let i = $index) {<label><input type="radio" formControlName="bonneReponse" [value]="i"> Answer {{ i + 1 }}</label>}
+  @if (choixIncomplets) {<p class="erreur">{{ i18n.translate('creer.err_choix_requis') }}</p>}
+  @if (choixDupliques) {<p class="erreur">{{ i18n.translate('creer.err_choix_uniques') }}</p>}
+  <fieldset class="correct-answer"><legend>{{ i18n.translate('creer.bonne_reponse') }}</legend>
+    @for (choice of choix.controls; track choice; let i = $index) {<label><input type="radio" formControlName="bonneReponse" [value]="i">{{ i18n.translate('creer.choix') }} {{ i + 1 }}</label>}
   </fieldset>
-  @if (bonneReponse.touched && bonneReponse.invalid) {<p class="erreur">Select the correct answer.</p>}
-  <button type="button" class="remove" (click)="supprimer.emit()">Remove question</button>
+  @if (bonneReponse.touched && bonneReponse.invalid) {<p class="erreur">{{ i18n.translate('creer.err_bonne_reponse') }}</p>}
+  <button type="button" class="remove" (click)="supprimer.emit()">{{ i18n.translate('creer.supprimer') }}</button>
 </fieldset>

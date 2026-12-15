@@ -1,1 +1,10 @@
-:host{display:block;min-height:100vh;color:#172033;background:#f5f7fb}main{min-height:calc(100vh - 4rem)}
+:host {
+  display: block;
+  min-height: 100vh;
+  color: var(--qm-ink);
+}
+
+main {
+  min-height: calc(100vh - 4.5rem);
+  padding-block: 1.25rem 3rem;
+}

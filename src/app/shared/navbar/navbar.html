@@ -35,5 +35,6 @@
     }
   </nav>
 
+  <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-pressed]="darkMode()" [attr.aria-label]="darkMode() ? 'Switch to light theme' : 'Switch to dark theme'">{{ darkMode() ? '☀️' : '🌙' }}</button>
   <app-langue-selector />
 </header>

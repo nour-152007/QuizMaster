@@ -10,19 +10,22 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { I18nService } from '../../core/services/i18n.service';
 import { AuthService } from '../../core/services/auth.service';
 import { HistoriqueService } from '../../core/services/historique.service';
 
 import { TimerService } from '../../core/services/timer.service';
 import { ProgressService } from '../../core/services/progress.service';
-import { Quiz, Reponse, Resultat } from '../../shared/models/quiz.model';
+import { Quiz, Reponse, Resultat, Texte } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
 const TEMPS_PAR_QUESTION = 20;
 const DELAI_APRES_EXPIRATION = 1500;
 
-type QuestionDePassage = Quiz['questions'][number] & { explication?: string };
-type QuizDePassage = Omit<Quiz, 'questions' | 'mode' | 'dureeMinutes'> & {
+type QuestionDePassage = Omit<Quiz['questions'][number], 'texte' | 'choix' | 'explication'> & { texte: string; choix: string[]; explication?: string };
+type QuizDePassage = Omit<Quiz, 'questions' | 'titre' | 'passage' | 'categorie'> & {
+  titre: string;
+  categorie: string;
   passage?: string;
   mode?: 'test' | 'examen';
   durationMinutes?: number;
@@ -36,7 +39,6 @@ interface StoredExamAttempt { startedAt: number; attemptId: string; submitted: b
 
 @Component({
   selector: 'app-passage-quiz',
-  standalone: true,
   imports: [],
   providers: [TimerService],
   templateUrl: './passage-quiz.html',
@@ -49,31 +51,29 @@ export class PassageQuiz implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly historique = inject(HistoriqueService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
 
-  // Accepts the shared Quiz model while allowing this feature's optional passage text.
-  readonly quiz = input<QuizDePassage>(QUIZ_EXEMPLE);
+  readonly quizEntree = input<Quiz>(QUIZ_EXEMPLE as Quiz, { alias: 'quiz' });
+  readonly quiz = computed<QuizDePassage>(() => {
+    const quiz = this.quizEntree();
+    return {
+      ...quiz,
+      titre: this.traduire(quiz.titre),
+      categorie: this.traduire(quiz.categorie),
+      passage: quiz.passage ? this.traduire(quiz.passage) : undefined,
+      questions: quiz.questions.map((question) => ({
+        ...question,
+        texte: this.traduire(question.texte),
+        choix: question.choix.map((choice) => this.traduire(choice)),
+        explication: question.explication ? this.traduire(question.explication) : undefined,
+      })),
+    };
+  });
 
-  readonly textes = {
-    question: 'Question',
-    score: 'Score',
-    suivant: 'Next',
-    terminer: 'View results',
-    correct: 'Correct!',
-    faux: 'Incorrect.',
-    tempsEcoule: 'Time is up!',
-    termine: 'Quiz results',
-    reussite: 'Score',
-    rejouer: 'Try again',
-    retourCatalogue: 'Back to quizzes',
-    passage: 'Reading passage',
-    recapitulatif: 'Answer review',
-    sansReponse: 'No answer',
-    reponseCorrecte: 'Correct answer',
-    precedent: 'Previous question',
-    continuer: 'Continue',
-    examen: 'Exam in progress',
-    alreadySubmitted: 'This exam attempt has already been submitted.',
-  };
+  get textes() {
+    const t = (key: string) => this.i18n.translate(key);
+    return { question: t('quiz.question'), score: t('quiz.score'), suivant: t('quiz.suivant'), terminer: t('quiz.voir_resultats'), correct: t('quiz.correct'), faux: t('quiz.faux'), tempsEcoule: t('quiz.temps_ecoule'), termine: t('quiz.resultats_titre'), reussite: t('quiz.reussite'), rejouer: t('quiz.rejouer'), retourCatalogue: t('quiz.retour_catalogue'), passage: t('quiz.passage'), recapitulatif: t('quiz.recapitulatif'), sansReponse: t('quiz.sans_reponse'), reponseCorrecte: t('quiz.reponse_correcte'), precedent: 'Previous question', continuer: t('quiz.suivant'), examen: 'Exam in progress', alreadySubmitted: 'This exam attempt has already been submitted.', pseudoIntro: t('quiz.pseudo_intro'), pseudo: t('quiz.pseudo'), pseudoErreur: t('quiz.pseudo_erreur'), commencer: t('quiz.commencer'), secondes: t('quiz.secondes') };
+  }
   readonly lettres = ['A', 'B', 'C', 'D'];
 
   readonly indexCourant = signal(0);
@@ -113,6 +113,12 @@ export class PassageQuiz implements OnInit {
   readonly dejaSoumis = signal(false);
 
   private prochaineQuestionTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  private traduire(value: Texte): string {
+    if (typeof value === 'string') return value;
+    const language = this.i18n.langue();
+    return value[language] ?? value.fr;
+  }
 
   constructor() {
     effect(() => {
@@ -225,6 +231,7 @@ export class PassageQuiz implements OnInit {
     const previousLevel = this.progress.level();
     const resultat: Resultat = {
       quizId: this.quiz().id,
+      evaluationId: this.attemptId,
       quizTitre: this.quiz().titre,
       pseudo: this.pseudo(),
       score: this.score(),

@@ -13,5 +13,75 @@
     { "id": 301, "texte": "Quel protocole chiffre le trafic HTTP ?", "choix": ["FTP", "HTTPS", "Telnet", "SMTP"], "bonneReponse": 1 },
     { "id": 302, "texte": "Quel mécanisme ajoute une preuve supplémentaire à la connexion ?", "choix": ["MFA", "CSS", "DNS", "DHCP"], "bonneReponse": 0 },
     { "id": 303, "texte": "Quel protocole est recommandé pour une connexion distante sécurisée ?", "choix": ["Telnet", "FTP", "SSH", "HTTP"], "bonneReponse": 2 }
-  ] }
+  ] },
+  { "id": 4, "titre": "Calcul mental", "categorie": "Mathématiques", "difficulte": "Facile", "questions": [
+    { "id": 401, "texte": "Combien font 7 × 8 ?", "choix": ["54", "56", "58", "64"], "bonneReponse": 1 },
+    { "id": 402, "texte": "Quelle est la racine carrée de 144 ?", "choix": ["10", "11", "12", "14"], "bonneReponse": 2 },
+    { "id": 403, "texte": "Combien font 15 % de 200 ?", "choix": ["20", "25", "30", "35"], "bonneReponse": 2 },
+    { "id": 404, "texte": "Quelle est la valeur approchée de π ?", "choix": ["2,14", "3,14", "4,13", "3,41"], "bonneReponse": 1 },
+    { "id": 405, "texte": "Combien font 2 puissance 10 ?", "choix": ["512", "1000", "1024", "2048"], "bonneReponse": 2 }
+  ] },
+  { "id": 5, "titre": "Culture générale", "categorie": "Culture générale", "difficulte": "Facile", "questions": [
+    { "id": 501, "texte": "Quelle est la capitale du Maroc ?", "choix": ["Casablanca", "Rabat", "Marrakech", "Tanger"], "bonneReponse": 1 },
+    { "id": 502, "texte": "Quel est le plus grand océan du monde ?", "choix": ["Atlantique", "Indien", "Arctique", "Pacifique"], "bonneReponse": 3 },
+    { "id": 503, "texte": "Combien y a-t-il de continents ?", "choix": ["5", "6", "7", "8"], "bonneReponse": 2 },
+    { "id": 504, "texte": "Quelle planète est surnommée la planète rouge ?", "choix": ["Vénus", "Mars", "Jupiter", "Saturne"], "bonneReponse": 1 },
+    { "id": 505, "texte": "Combien de jours compte une année bissextile ?", "choix": ["364", "365", "366", "367"], "bonneReponse": 2 }
+  ] },
+  { "id": 6, "titre": "HTML et CSS", "categorie": "Développement web", "difficulte": "Facile", "questions": [
+    { "id": 601, "texte": "Quelle balise HTML crée un lien hypertexte ?", "choix": ["<a>", "<link>", "<href>", "<url>"], "bonneReponse": 0 },
+    { "id": 602, "texte": "Quelle propriété CSS change la couleur du texte ?", "choix": ["font-color", "text-style", "color", "background"], "bonneReponse": 2 },
+    { "id": 603, "texte": "Quelle balise définit le plus grand titre dans le corps d’une page ?", "choix": ["<h6>", "<h1>", "<head>", "<top>"], "bonneReponse": 1 },
+    { "id": 604, "texte": "Que signifie CSS ?", "choix": ["Cascading Style Sheets", "Creative Style System", "Computer Style Sheets", "Colorful Style Syntax"], "bonneReponse": 0 },
+    { "id": 605, "texte": "Quelle déclaration active la mise en page Flexbox ?", "choix": ["display: flex", "display: block", "position: flex", "float: flex"], "bonneReponse": 0 }
+  ] },
+  { "id": 7, "titre": "Réseaux et sécurité", "categorie": "Sécurité", "difficulte": "Moyen", "questions": [
+    { "id": 701, "texte": "Que signifie « IP » dans « adresse IP » ?", "choix": ["Internet Protocol", "Internal Port", "Instant Page", "Index Program"], "bonneReponse": 0 },
+    { "id": 702, "texte": "Quel port utilise HTTPS par défaut ?", "choix": ["21", "80", "443", "25"], "bonneReponse": 2 },
+    { "id": 703, "texte": "À quoi sert un pare-feu (firewall) ?", "choix": ["Accélérer le Wi-Fi", "Filtrer le trafic réseau", "Stocker des mots de passe", "Compresser des fichiers"], "bonneReponse": 1 },
+    { "id": 704, "texte": "Quel est un bon mot de passe ?", "choix": ["123456", "Ton prénom", "Long, unique et varié", "Ta date de naissance"], "bonneReponse": 2 },
+    { "id": 705, "texte": "Comment s’appelle l’attaque qui vole des identifiants avec un faux message ?", "choix": ["Le phishing", "Le formatage", "Le cache", "Le routage"], "bonneReponse": 0 }
+  ] },
+  {
+    "id": 8,
+    "titre": "Angular avancé",
+    "categorie": "Informatique",
+    "difficulte": "Difficile",
+    "questions": [
+      { "id": 1, "texte": "Quelle fonction crée une valeur qui se recalcule automatiquement quand les signaux dont elle dépend changent ?", "choix": ["effect()", "computed()", "signal()", "inject()"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Un service sans providedIn est utilisé dans un composant sans l'ajouter à providers. Que se passe-t-il ?", "choix": ["Angular le crée tout seul", "Une erreur NullInjectorError", "Le service devient global", "Le service est créé deux fois"], "bonneReponse": 1 },
+      { "id": 3, "texte": "Quelle méthode d'un FormArray supprime le contrôle situé à un index donné ?", "choix": ["splice(i)", "removeAt(i)", "delete(i)", "pop(i)"], "bonneReponse": 1 },
+      { "id": 4, "texte": "Quel est l'intérêt du chargement lazy avec loadComponent ?", "choix": ["Le composant s'écrit plus vite", "Son code n'est chargé que quand la route est visitée", "On n'a plus besoin du routeur", "Il est mis en cache côté serveur"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Que doit retourner un validateur personnalisé quand la valeur est valide ?", "choix": ["true", "false", "null", "un objet vide"], "bonneReponse": 2 },
+      { "id": 6, "texte": "Quelle fonction convertit un Observable en signal ?", "choix": ["toSignal()", "asSignal()", "fromObservable()", "signalOf()"], "bonneReponse": 0 }
+    ]
+  },
+  {
+    "id": 9,
+    "titre": "Informatique : niveau expert",
+    "categorie": "Informatique",
+    "difficulte": "Difficile",
+    "questions": [
+      { "id": 1, "texte": "Quelle est la complexité d'une recherche dichotomique sur un tableau trié ?", "choix": ["O(n)", "O(log n)", "O(n log n)", "O(1)"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Quel code HTTP signifie que l'authentification est requise ?", "choix": ["301", "401", "403", "500"], "bonneReponse": 1 },
+      { "id": 3, "texte": "En JavaScript, que renvoie typeof null ?", "choix": ["null", "undefined", "object", "number"], "bonneReponse": 2 },
+      { "id": 4, "texte": "Quel algorithme de tri choisit un pivot et a une complexité moyenne en O(n log n) ?", "choix": ["Tri à bulles", "Tri rapide (quicksort)", "Tri par insertion", "Tri par sélection"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Quelle commande Git rejoue les commits d'une branche sur une autre en réécrivant l'historique ?", "choix": ["merge", "rebase", "fetch", "stash"], "bonneReponse": 1 },
+      { "id": 6, "texte": "Quelle est la valeur décimale du nombre binaire 1010 ?", "choix": ["8", "10", "12", "5"], "bonneReponse": 1 }
+    ]
+  },
+  {
+    "id": 10,
+    "titre": "Culture générale avancée",
+    "categorie": "Culture générale",
+    "difficulte": "Moyen",
+    "questions": [
+      { "id": 1, "texte": "En quelle année est tombé le mur de Berlin ?", "choix": ["1987", "1989", "1991", "1993"], "bonneReponse": 1 },
+      { "id": 2, "texte": "Quel élément chimique a pour symbole Fe ?", "choix": ["Fluor", "Fer", "Francium", "Fermium"], "bonneReponse": 1 },
+      { "id": 3, "texte": "Quel est le plus long fleuve d'Afrique ?", "choix": ["Congo", "Niger", "Nil", "Zambèze"], "bonneReponse": 2 },
+      { "id": 4, "texte": "Qui a fondé l'université Al Quaraouiyine à Fès ?", "choix": ["Ibn Battuta", "Fatima al-Fihri", "Idriss Ier", "Ibn Khaldoun"], "bonneReponse": 1 },
+      { "id": 5, "texte": "Combien vaut 2 puissance 10 ?", "choix": ["512", "1000", "1024", "2048"], "bonneReponse": 2 },
+      { "id": 6, "texte": "Quelle est la capitale de l'Australie ?", "choix": ["Sydney", "Melbourne", "Canberra", "Perth"], "bonneReponse": 2 }
+    ]
+  }
 ]

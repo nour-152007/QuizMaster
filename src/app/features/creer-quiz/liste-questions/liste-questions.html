@@ -1,2 +1,2 @@
 @for (question of questions().controls; track question) {<app-formulaire-question [question]="question" [numero]="$index + 1" (supprimer)="supprimer.emit($index)" />}
-<button class="add" type="button" (click)="ajouter.emit()">Add a question</button>
+<button class="add" type="button" (click)="ajouter.emit()">{{ i18n.translate('creer.ajouter_question') }}</button>

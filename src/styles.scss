@@ -1,26 +1,16 @@
-/* QuizMaster design tokens and shared typography */
-:root {
-  color-scheme: light;
-  --qm-ink: #17243b;
-  --qm-muted: #52627a;
-  --qm-brand: #2457a7;
-  --qm-brand-dark: #173f78;
-  --qm-bg: #f3f6fb;
-  --qm-surface: #fff;
-  --qm-border: #d6deeb;
-  --qm-radius: 1rem;
-  --qm-shadow: 0 10px 30px rgb(23 36 59 / 7%);
-  --qm-space: 1rem;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--qm-ink);
-  background: var(--qm-bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+:root{
+  color-scheme:light;
+  --qm-ink:#17243b;--qm-muted:#52627a;--qm-brand:#2457a7;--qm-brand-dark:#173f78;
+  --qm-primary:var(--qm-brand);--qm-primary-dark:var(--qm-brand-dark);
+  --qm-bg:#f3f6fb;--qm-page:var(--qm-bg);--qm-surface:#fff;--qm-border:#d6deeb;
+  --qm-radius:1rem;--qm-shadow:0 10px 30px rgb(23 36 59 / 7%);--qm-space:1rem;
+  --couleur-fond:var(--qm-bg);--couleur-carte:var(--qm-surface);--couleur-champ:var(--qm-surface);
+  --couleur-texte:var(--qm-ink);--couleur-texte-doux:var(--qm-muted);--couleur-bordure:var(--qm-border);
+  --couleur-accent:var(--qm-brand);--couleur-accent-survol:var(--qm-brand-dark);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--qm-ink);background:var(--qm-bg);font-synthesis:none;text-rendering:optimizeLegibility;
 }
-* { box-sizing: border-box; }
-body { min-width: 320px; margin: 0; font-family: inherit; font-size: 1rem; line-height: 1.55; }
-button, input, select, textarea { font: inherit; }
-a { color: var(--qm-brand); }
-h1, h2, h3 { line-height: 1.2; letter-spacing: -.025em; }
-:focus-visible { outline: 3px solid #bd7900; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{min-width:320px;margin:0;color:var(--couleur-texte);background:var(--couleur-fond);font-family:inherit;font-size:1rem;line-height:1.55}
+body.sombre{color-scheme:dark;--qm-ink:#f1f5ff;--qm-muted:#aab8d2;--qm-bg:#0a1330;--qm-page:var(--qm-bg);--qm-surface:#111f4a;--qm-border:#243574;--couleur-fond:var(--qm-bg);--couleur-carte:var(--qm-surface);--couleur-champ:#0c1738;--couleur-texte:var(--qm-ink);--couleur-texte-doux:var(--qm-muted);--couleur-bordure:var(--qm-border);--couleur-accent:#4f8cff;--couleur-accent-survol:#3b78ec}
+button,input,select,textarea{font:inherit}a{color:var(--qm-brand)}a,button{-webkit-tap-highlight-color:transparent}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}:focus-visible{outline:3px solid #bd7900;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
