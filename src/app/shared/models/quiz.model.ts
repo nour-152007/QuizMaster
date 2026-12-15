@@ -41,6 +41,8 @@ export interface Resultat {
 }
 
 export interface EntreeClassement {
+  id: string;
+  apogee?: string;
   quizId: number;
   pseudo: string;
   score: number;
