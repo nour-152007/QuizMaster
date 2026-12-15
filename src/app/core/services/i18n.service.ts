@@ -64,12 +64,12 @@ export class I18nService {
   }
 
   private readSavedLanguage(): Langue {
-    if (!this.isBrowser) return 'fr';
+    if (!this.isBrowser) return 'en';
     try {
       const saved = localStorage.getItem('quizmaster.language');
-      return saved === 'en' || saved === 'ar' ? saved : 'fr';
+      return saved === 'fr' || saved === 'ar' ? saved : 'en';
     } catch {
-      return 'fr';
+      return 'en';
     }
   }
 

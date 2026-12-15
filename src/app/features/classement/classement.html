@@ -28,8 +28,8 @@
       @let liste = top(quiz.id);
       <article class="carte">
         <div class="carte-entete">
-          <h2>{{ quiz.titre }}</h2>
-          <span class="puce">{{ quiz.categorie }}</span>
+          <h2>{{ quiz.titre | texte }}</h2>
+          <span class="puce">{{ quiz.categorie | texte }}</span>
           <span class="puce difficulte">{{ quiz.difficulte }}</span>
         </div>
 

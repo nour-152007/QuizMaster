@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { EntreeClassement } from '../../shared/models/quiz.model';
+import { TextePipe } from '../../shared/pipes/texte.pipe';
 
 @Component({
   selector: 'app-classement',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TextePipe],
   styleUrl: './classement.scss',
   templateUrl: './classement.html',
 })
