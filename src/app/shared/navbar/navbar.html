@@ -1,16 +1,39 @@
-<header class="bar">
-  <a class="brand" routerLink="/" aria-label="QuizMaster">QuizMaster</a>
-  <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
-    <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
+<header class="bar" [class.menu-open]="menuOpen()" (keydown.escape)="closeMenu()">
+  <a class="brand" routerLink="/" aria-label="QuizMaster home" (click)="closeMenu()">
+    <span class="brand-mark" aria-hidden="true">Q</span>
+    <span>QuizMaster</span>
+  </a>
+
+  <button
+    class="menu-toggle"
+    type="button"
+    aria-controls="primary-navigation"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="menuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+    (click)="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav id="primary-navigation" [attr.aria-label]="i18n.translate('navbar.navigation')">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">{{ i18n.translate('navbar.home') }}</a>
+    <a routerLink="/catalogue" routerLinkActive="active" (click)="closeMenu()">{{ i18n.translate('navbar.catalogue') }}</a>
+    <a routerLink="/historique" routerLinkActive="active" (click)="closeMenu()">{{ i18n.translate('navbar.history') }}</a>
+    <a routerLink="/classement" routerLinkActive="active" (click)="closeMenu()">{{ i18n.translate('navbar.leaderboard') }}</a>
     @if (auth.profile(); as user) {
-      <a [routerLink]="user.role === 'teacher' ? '/teacher' : '/student'">Dashboard</a>
-      @if (user.role === 'teacher') { <a routerLink="/creer">Create Quiz</a> }
-      <a routerLink="/profile">{{ user.name }}</a>
-      <button type="button" (click)="logout()">Log out</button>
+      <a class="dashboard-link" [routerLink]="user.role === 'teacher' ? '/teacher' : '/student'" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+      @if (user.role === 'teacher' && user.teacherApproved) {
+        <a routerLink="/creer" routerLinkActive="active" (click)="closeMenu()">Create quiz</a>
+      }
+      <a class="account-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+        <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+        <span>{{ user.name }}</span>
+      </a>
+      <button class="logout" type="button" (click)="logout()">Log out</button>
     } @else {
-      <a routerLink="/login">Log in</a><a routerLink="/signup">Sign up</a>
+      <a class="auth-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Log in</a>
+      <a class="signup-link" routerLink="/signup" routerLinkActive="active" (click)="closeMenu()">Sign up</a>
     }
   </nav>
+
   <app-langue-selector />
 </header>

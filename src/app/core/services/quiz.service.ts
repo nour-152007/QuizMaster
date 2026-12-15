@@ -2,7 +2,9 @@ import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { catchError, finalize, map, Observable, of, tap } from 'rxjs';
-import { Quiz } from '../../shared/models/quiz.model';
+import { Quiz, StatutQuiz } from '../../shared/models/quiz.model';
+
+export type EtatAccesQuiz = 'introuvable' | 'brouillon' | 'ferme' | 'a-venir' | 'expire' | 'disponible';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
@@ -44,6 +46,50 @@ export class QuizService {
     return this.loadQuizzes().pipe(map((quizzes) => quizzes.find((quiz) => quiz.id === id)));
   }
 
+  trouverParCode(code: string): Quiz | undefined {
+    const normalized = code.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(normalized)) return undefined;
+    return this.quizzesState().find((quiz) => quiz.code?.toUpperCase() === normalized);
+  }
+
+  etatAcces(quiz: Quiz | undefined, maintenant = new Date()): EtatAccesQuiz {
+    if (!quiz) return 'introuvable';
+    const status: StatutQuiz = quiz.statut ?? (quiz.published ? 'publie' : 'brouillon');
+    if (status === 'brouillon') return 'brouillon';
+    if (status === 'ferme') return 'ferme';
+    if (quiz.dateOuverture) {
+      const ouverture = Date.parse(quiz.dateOuverture);
+      if (!Number.isFinite(ouverture)) return 'ferme';
+      if (maintenant.getTime() < ouverture) return 'a-venir';
+    }
+    if (quiz.dateFermeture) {
+      const fermeture = Date.parse(quiz.dateFermeture);
+      if (!Number.isFinite(fermeture) || maintenant.getTime() >= fermeture) return 'expire';
+    }
+    return 'disponible';
+  }
+
+  publierQuiz(id: number): Quiz | undefined {
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
+    const published: Quiz = {
+      ...quiz,
+      code: quiz.code ?? this.genererCodeUnique(),
+      statut: 'publie',
+      published: true,
+    };
+    this.updateQuiz(published);
+    return published;
+  }
+
+  fermerQuiz(id: number): Quiz | undefined {
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
+    const closed = { ...quiz, statut: 'ferme' as const, published: false };
+    this.updateQuiz(closed);
+    return closed;
+  }
+
   addQuiz(quiz: Quiz): void {
     // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
     const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
@@ -69,11 +115,24 @@ export class QuizService {
     return [...byId.values()];
   }
 
+  private genererCodeUnique(): string {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const codes = new Set([...this.quizzesState(), ...this.readCreatedQuizzes()].map((quiz) => quiz.code).filter((code): code is string => Boolean(code)));
+    let code = '';
+    do {
+      code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+    } while (codes.has(code));
+    return code;
+  }
+
   private readCreatedQuizzes(): Quiz[] {
     if (!this.isBrowser) return [];
     try {
       const raw = localStorage.getItem(this.storageKey);
-      return raw ? JSON.parse(raw) as Quiz[] : [];
+      const parsed: unknown = JSON.parse(raw ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((item): item is Quiz =>
+        typeof item === 'object' && item !== null && typeof (item as Quiz).id === 'number' && Array.isArray((item as Quiz).questions),
+      ) : [];
     } catch (error) {
       console.error('Could not read saved quizzes:', error);
       return [];

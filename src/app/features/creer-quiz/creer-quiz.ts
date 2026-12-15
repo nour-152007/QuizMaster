@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ListeQuestions } from './liste-questions/liste-questions';
-import { Difficulte, Quiz } from '../../shared/models/quiz.model';
+import { Difficulte, ModeEvaluation, Quiz } from '../../shared/models/quiz.model';
 import { QuizService } from '../../core/services/quiz.service';
 import { AuthService } from '../../core/services/auth.service';
 // TODO: dÃ©commenter quand le QuizService de Nour sera disponible
@@ -45,6 +45,14 @@ export class CreerQuiz {
     titre: ['', [Validators.required, titreSansEspaces]],
     categorie: ['', Validators.required],
     difficulte: ['Facile', Validators.required],
+    mode: ['test' as ModeEvaluation, Validators.required],
+    description: [''],
+    dureeMinutes: [null as number | null, [Validators.min(1), Validators.max(300)]],
+    nombreTentativesMax: [null as number | null, [Validators.min(1), Validators.max(20)]],
+    dateOuverture: [''],
+    dateFermeture: [''],
+    afficherScoreImmediatement: [true],
+    afficherCorrectionsApres: [true],
     questions: this.fb.array<FormGroup>([], minQuestions),
   });
 
@@ -64,6 +72,16 @@ export class CreerQuiz {
     return this.form.controls.categorie;
   }
 
+  get modeExamen(): boolean { return this.form.controls.mode.value === 'examen'; }
+
+  get datesInvalides(): boolean {
+    const { dateOuverture, dateFermeture } = this.form.getRawValue();
+    if (!dateOuverture || !dateFermeture) return false;
+    const ouverture = Date.parse(dateOuverture);
+    const fermeture = Date.parse(dateFermeture);
+    return !Number.isFinite(ouverture) || !Number.isFinite(fermeture) || fermeture <= ouverture;
+  }
+
   ajouterQuestion() {
     this.questions.push(this.fb.group({
       enonce: ['', Validators.required],
@@ -80,7 +98,7 @@ export class CreerQuiz {
   }
 
   enregistrer() {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.datesInvalides) {
       this.form.markAllAsTouched();
       return;
     }
@@ -91,8 +109,18 @@ export class CreerQuiz {
       titre: (v.titre ?? '').trim(),
       categorie: v.categorie ?? '',
       difficulte: v.difficulte as Difficulte,
+      mode: v.mode as ModeEvaluation,
+      description: (v.description ?? '').trim(),
+      dureeMinutes: v.mode === 'examen' ? v.dureeMinutes : null,
+      nombreTentativesMax: v.mode === 'examen' ? v.nombreTentativesMax : null,
+      dateOuverture: v.mode === 'examen' && v.dateOuverture ? new Date(v.dateOuverture).toISOString() : null,
+      dateFermeture: v.mode === 'examen' && v.dateFermeture ? new Date(v.dateFermeture).toISOString() : null,
+      afficherScoreImmediatement: v.mode !== 'examen' || v.afficherScoreImmediatement === true,
+      afficherCorrectionsApres: v.mode !== 'examen' || v.afficherCorrectionsApres === true,
       ownerId: this.auth.profile()?.id,
       published: false,
+      statut: 'brouillon',
+      createdAt: new Date().toISOString(),
       questions: v.questions.map((q, i) => ({
         id: i + 1,
         texte: q['enonce'],
@@ -102,7 +130,6 @@ export class CreerQuiz {
     };
 
     this.quizService.addQuiz(quiz);
-    void this.router.navigate(['/teacher']);
-    console.log('Quiz prÃªt Ã  enregistrer :', quiz);
+    void this.router.navigate(['/professeur/dashboard']);
   }
 }
