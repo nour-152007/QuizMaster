@@ -2,16 +2,19 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
 import { HistoriqueService } from '../../core/services/historique.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
-import { Resultat } from '../../shared/models/quiz.model';
+import { Resultat, Texte } from '../../shared/models/quiz.model';
+import { TextePipe } from '../../shared/pipes/texte.pipe';
 
 @Component({
   selector: 'app-resultats',
-  imports: [RouterLink],
+  imports: [RouterLink, TextePipe],
   styleUrl: './resultats.scss',
   templateUrl: './resultats.html',
 })
 export class Resultats {
+  readonly i18n = inject(I18nService);
   private readonly quizService = inject(QuizService);
   private readonly historique = inject(HistoriqueService);
   private readonly classement = inject(ClassementService);
@@ -30,14 +33,13 @@ export class Resultats {
     if (!r) return [];
     return r.reponses.map((rep, i) => {
       const question = this.quiz()?.questions.find((q) => q.id === rep.questionId);
-      return {
-        numero: i + 1,
-        texte: question?.texte ?? `Question ${i + 1}`,
-        choixJoueur:
-          rep.choixIndex === null ? 'Pas de réponse' : (question?.choix[rep.choixIndex] ?? '—'),
-        bonneReponse: question ? question.choix[question.bonneReponse] : '—',
-        correcte: rep.correcte,
-      };
+      const texte: Texte = question?.texte ?? `${this.i18n.t('quiz.question')} ${i + 1}`;
+      const choixJoueur: Texte =
+        rep.choixIndex === null
+          ? this.i18n.t('quiz.sans_reponse')
+          : (question?.choix[rep.choixIndex] ?? '—');
+      const bonneReponse: Texte = question ? question.choix[question.bonneReponse] : '—';
+      return { numero: i + 1, texte, choixJoueur, bonneReponse, correcte: rep.correcte };
     });
   });
 
@@ -55,13 +57,16 @@ export class Resultats {
     return taux >= 70 ? 'bon' : taux >= 40 ? 'moyen' : 'faible';
   });
 
-  // Message d'encouragement selon le niveau
+  // Message d'encouragement, traduit selon la langue choisie
   readonly message = computed(() => {
     const taux = this.resultat()?.tauxReussite ?? 0;
-    if (taux >= 90) return { icone: '🏆', titre: 'Excellent !', texte: 'Un sans-faute ou presque, bravo.' };
-    if (taux >= 70) return { icone: '🎉', titre: 'Très bien !', texte: 'Tu maîtrises bien ce sujet.' };
-    if (taux >= 40) return { icone: '👍', titre: 'Pas mal !', texte: 'Encore un petit effort pour progresser.' };
-    return { icone: '💪', titre: 'Courage !', texte: 'Rejoue pour t’améliorer, tu vas y arriver.' };
+    const niveau = taux >= 90 ? 'excellent' : taux >= 70 ? 'bien' : taux >= 40 ? 'moyen' : 'faible';
+    const icones: Record<string, string> = { excellent: '🏆', bien: '🎉', moyen: '👍', faible: '💪' };
+    return {
+      icone: icones[niveau],
+      titre: this.i18n.t(`resultats.${niveau}_titre`),
+      texte: this.i18n.t(`resultats.${niveau}_texte`),
+    };
   });
 
   constructor() {
