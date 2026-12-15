@@ -5,10 +5,11 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { QuizService } from '../../core/services/quiz.service';
+import { TextePipe } from '../../shared/pipes/texte.pipe';
 
 @Component({
   selector: 'app-profile',
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [FormsModule, DatePipe, RouterLink, TextePipe],
   template: `
     <main class="profile" aria-labelledby="profile-title">
       <header class="page-heading">
@@ -41,7 +42,7 @@ import { QuizService } from '../../core/services/quiz.service';
           @if (myQuizzes().length) {
             <div class="quiz-list">
               @for (quiz of myQuizzes(); track quiz.id) {
-                <article class="quiz-item"><div><h3>{{ quiz.titre }}</h3><p>{{ quiz.categorie }} · {{ quiz.difficulte }} · {{ quiz.questions.length }} questions</p></div><span class="status" [class.published]="quiz.published">{{ quiz.published ? 'Published' : 'Draft' }}</span></article>
+                <article class="quiz-item"><div><h3>{{ quiz.titre | texte }}</h3><p>{{ quiz.categorie | texte }} · {{ quiz.difficulte }} · {{ quiz.questions.length }} questions</p></div><span class="status" [class.published]="quiz.published">{{ quiz.published ? 'Published' : 'Draft' }}</span></article>
               }
             </div>
           } @else {

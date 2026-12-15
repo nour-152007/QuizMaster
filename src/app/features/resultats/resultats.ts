@@ -5,8 +5,9 @@ import { ClassementService } from '../../core/services/classement.service';
 import { HistoriqueService } from '../../core/services/historique.service';
 import { LEVELS, Level } from '../../core/services/progress.service';
 import { AuthService } from '../../core/services/auth.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
-import { Resultat } from '../../shared/models/quiz.model';
+import { Resultat, Texte } from '../../shared/models/quiz.model';
 
 interface ResultProgress {
   level: Level;
@@ -32,6 +33,7 @@ export class Resultats {
   private readonly historique = inject(HistoriqueService);
   private readonly classement = inject(ClassementService);
   private readonly auth = inject(AuthService);
+  private readonly i18n = inject(I18nService);
 
   readonly resultat = signal<Resultat | undefined>(this.readResult());
   readonly progress = signal<ResultProgress>(this.readProgress());
@@ -46,11 +48,11 @@ export class Resultats {
       const question = this.quiz()?.questions.find((item) => item.id === answer.questionId);
       return {
         numero: index + 1,
-        texte: question?.texte ?? `Question ${index + 1}`,
+        texte: question ? this.traduire(question.texte) : `Question ${index + 1}`,
         choixJoueur: answer.choixIndex === null
           ? 'No answer'
-          : question?.choix[answer.choixIndex] ?? '—',
-        bonneReponse: question?.choix[question.bonneReponse] ?? '—',
+          : question ? this.traduire(question.choix[answer.choixIndex]) : '—',
+        bonneReponse: question ? this.traduire(question.choix[question.bonneReponse]) : '—',
         correcte: answer.correcte,
       };
     });
@@ -96,6 +98,12 @@ export class Resultats {
     return userId
       ? this.historique.parties().find((result) => result.studentId === userId)
       : undefined;
+  }
+
+  private traduire(value: Texte | undefined): string {
+    if (typeof value === 'string') return value;
+    if (!value) return '—';
+    return value[this.i18n.langue()] ?? value.fr;
   }
 
   private readProgress(): ResultProgress {
