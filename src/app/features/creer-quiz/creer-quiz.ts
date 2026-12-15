@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
-import { Difficulte, Quiz } from '../../shared/models/quiz.model';
+import { Difficulte, ModeEvaluation, Quiz } from '../../shared/models/quiz.model';
 import { ListeQuestions } from './liste-questions/liste-questions';
 
 function minQuestions(control: AbstractControl): ValidationErrors | null {
@@ -16,7 +17,7 @@ function titreSansEspaces(control: AbstractControl): ValidationErrors | null {
 }
 
 function choixDistincts(control: AbstractControl): ValidationErrors | null {
-  const values = (control.value as string[]).map((value) => value.trim().toLowerCase());
+  const values = (control.value as string[]).map((value) => value.trim().toLocaleLowerCase());
   return new Set(values).size === values.length ? null : { choixDupliques: true };
 }
 
@@ -30,6 +31,7 @@ export class CreerQuiz {
   private readonly fb = inject(FormBuilder);
   private readonly quizService = inject(QuizService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   readonly i18n = inject(I18nService);
 
   readonly categories = [
@@ -41,14 +43,34 @@ export class CreerQuiz {
     { valeur: 'Facile', cle: 'diff.facile' }, { valeur: 'Moyen', cle: 'diff.moyen' }, { valeur: 'Difficile', cle: 'diff.difficile' },
   ];
   readonly form = this.fb.group({
-    titre: ['', [Validators.required, titreSansEspaces]], categorie: ['', Validators.required],
-    difficulte: ['Facile', Validators.required], questions: this.fb.array<FormGroup>([], minQuestions),
+    titre: ['', [Validators.required, titreSansEspaces]],
+    categorie: ['', Validators.required],
+    difficulte: ['Facile', Validators.required],
+    mode: ['test' as ModeEvaluation, Validators.required],
+    description: [''],
+    dureeMinutes: [null as number | null, [Validators.min(1), Validators.max(300)]],
+    nombreTentativesMax: [null as number | null, [Validators.min(1), Validators.max(20)]],
+    dateOuverture: [''],
+    dateFermeture: [''],
+    afficherScoreImmediatement: [true],
+    afficherCorrectionsApres: [true],
+    questions: this.fb.array<FormGroup>([], minQuestions),
   });
 
   constructor() { for (let index = 0; index < 5; index++) this.ajouterQuestion(); }
+
   get questions() { return this.form.controls.questions; }
   get titre() { return this.form.controls.titre; }
   get categorie() { return this.form.controls.categorie; }
+  get modeExamen(): boolean { return this.form.controls.mode.value === 'examen'; }
+
+  get datesInvalides(): boolean {
+    const { dateOuverture, dateFermeture } = this.form.getRawValue();
+    if (!dateOuverture || !dateFermeture) return false;
+    const ouverture = Date.parse(dateOuverture);
+    const fermeture = Date.parse(dateFermeture);
+    return !Number.isFinite(ouverture) || !Number.isFinite(fermeture) || fermeture <= ouverture;
+  }
 
   ajouterQuestion(): void {
     this.questions.push(this.fb.group({
@@ -61,18 +83,26 @@ export class CreerQuiz {
   supprimerQuestion(index: number): void { this.questions.removeAt(index); }
 
   enregistrer(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || this.datesInvalides) { this.form.markAllAsTouched(); return; }
     const value = this.form.getRawValue();
     const quiz: Quiz = {
       id: Date.now(), titre: (value.titre ?? '').trim(), categorie: value.categorie ?? '',
-      difficulte: value.difficulte as Difficulte,
+      difficulte: value.difficulte as Difficulte, mode: value.mode as ModeEvaluation,
+      description: (value.description ?? '').trim(),
+      dureeMinutes: value.mode === 'examen' ? value.dureeMinutes : null,
+      nombreTentativesMax: value.mode === 'examen' ? value.nombreTentativesMax : null,
+      dateOuverture: value.mode === 'examen' && value.dateOuverture ? new Date(value.dateOuverture).toISOString() : null,
+      dateFermeture: value.mode === 'examen' && value.dateFermeture ? new Date(value.dateFermeture).toISOString() : null,
+      afficherScoreImmediatement: value.mode !== 'examen' || value.afficherScoreImmediatement === true,
+      afficherCorrectionsApres: value.mode !== 'examen' || value.afficherCorrectionsApres === true,
+      ownerId: this.auth.profile()?.id, published: false, statut: 'brouillon', createdAt: new Date().toISOString(),
       questions: value.questions.map((question, index) => ({
-        id: index + 1, texte: String(question['enonce']).trim(),
+        id: index + 1, texte: String(question['enonce'] ?? '').trim(),
         choix: (question['choix'] as string[]).map((choice) => choice.trim()),
         bonneReponse: question['bonneReponse'] as number,
       })),
     };
     this.quizService.addQuiz(quiz);
-    void this.router.navigate(['/catalogue']);
+    void this.router.navigate(['/professeur/dashboard']);
   }
 }

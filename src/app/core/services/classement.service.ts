@@ -17,6 +17,7 @@ export class ClassementService {
 
   ajouter(resultat: Resultat): void {
     const entree: EntreeClassement = {
+      id: resultat.evaluationId ?? resultat.attemptId ?? `${resultat.quizId}-${resultat.date}`,
       quizId: resultat.quizId,
       pseudo: resultat.pseudo?.trim() || 'Anonyme',
       score: resultat.score,

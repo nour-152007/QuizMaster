@@ -1,85 +1,119 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
 import { HistoriqueService } from '../../core/services/historique.service';
+import { LEVELS, Level } from '../../core/services/progress.service';
+import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { Resultat, Texte } from '../../shared/models/quiz.model';
-import { TextePipe } from '../../shared/pipes/texte.pipe';
+
+interface ResultProgress {
+  level: Level;
+  nextLevel: Level | null;
+  totalXp: number;
+  levelProgress: number;
+  levelledUp: boolean;
+}
+
+interface NavigationResultState extends Partial<ResultProgress> {
+  resultat?: Resultat;
+}
 
 @Component({
   selector: 'app-resultats',
-  imports: [RouterLink, TextePipe],
+  imports: [RouterLink],
   styleUrl: './resultats.scss',
   templateUrl: './resultats.html',
 })
 export class Resultats {
-  readonly i18n = inject(I18nService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly quizService = inject(QuizService);
   private readonly historique = inject(HistoriqueService);
   private readonly classement = inject(ClassementService);
+  private readonly auth = inject(AuthService);
+  private readonly i18n = inject(I18nService);
 
-  // Résultat envoyé par la page Passage Quiz (vide si on arrive sans avoir joué)
-  readonly resultat = signal<Resultat | undefined>(history.state?.['resultat']);
-
-  // Le quiz joué, pour retrouver le texte des questions
+  readonly resultat = signal<Resultat | undefined>(this.readResult());
+  readonly progress = signal<ResultProgress>(this.readProgress());
   readonly quiz = computed(() =>
-    this.quizService.quizzes().find((q) => q.id === this.resultat()?.quizId),
+    this.quizService.quizzes().find((quiz) => quiz.id === this.resultat()?.quizId),
   );
-
-  // Une ligne par réponse : question, réponse du joueur, bonne réponse
   readonly details = computed(() => {
-    const r = this.resultat();
-    if (!r) return [];
-    return r.reponses.map((rep, i) => {
-      const question = this.quiz()?.questions.find((q) => q.id === rep.questionId);
-      const texte: Texte = question?.texte ?? `${this.i18n.t('quiz.question')} ${i + 1}`;
-      const choixJoueur: Texte =
-        rep.choixIndex === null
-          ? this.i18n.t('quiz.sans_reponse')
-          : (question?.choix[rep.choixIndex] ?? '—');
-      const bonneReponse: Texte = question ? question.choix[question.bonneReponse] : '—';
-      return { numero: i + 1, texte, choixJoueur, bonneReponse, correcte: rep.correcte };
+    const result = this.resultat();
+    if (!result) return [];
+
+    return result.reponses.map((answer, index) => {
+      const question = this.quiz()?.questions.find((item) => item.id === answer.questionId);
+      return {
+        numero: index + 1,
+        texte: question ? this.traduire(question.texte) : `Question ${index + 1}`,
+        choixJoueur: answer.choixIndex === null
+          ? 'No answer'
+          : question ? this.traduire(question.choix[answer.choixIndex]) : '—',
+        bonneReponse: question ? this.traduire(question.choix[question.bonneReponse]) : '—',
+        correcte: answer.correcte,
+      };
     });
   });
-
-  // Nombre de réponses justes, fausses et sans réponse
   readonly stats = computed(() => {
-    const reponses = this.resultat()?.reponses ?? [];
-    const justes = reponses.filter((x) => x.correcte).length;
-    const sansReponse = reponses.filter((x) => x.choixIndex === null).length;
-    return { justes, sansReponse, fausses: reponses.length - justes - sansReponse };
+    const answers = this.resultat()?.reponses ?? [];
+    const correct = answers.filter((answer) => answer.correcte).length;
+    const unanswered = answers.filter((answer) => answer.choixIndex === null).length;
+    return { justes: correct, sansReponse: unanswered, fausses: answers.length - correct - unanswered };
   });
-
-  // Niveau de performance : change la couleur de la bannière
   readonly niveau = computed<'bon' | 'moyen' | 'faible'>(() => {
-    const taux = this.resultat()?.tauxReussite ?? 0;
-    return taux >= 70 ? 'bon' : taux >= 40 ? 'moyen' : 'faible';
+    const rate = this.resultat()?.tauxReussite ?? 0;
+    return rate >= 70 ? 'bon' : rate >= 40 ? 'moyen' : 'faible';
   });
-
-  // Message d'encouragement, traduit selon la langue choisie
   readonly message = computed(() => {
-    const taux = this.resultat()?.tauxReussite ?? 0;
-    const niveau = taux >= 90 ? 'excellent' : taux >= 70 ? 'bien' : taux >= 40 ? 'moyen' : 'faible';
-    const icones: Record<string, string> = { excellent: '🏆', bien: '🎉', moyen: '👍', faible: '💪' };
-    return {
-      icone: icones[niveau],
-      titre: this.i18n.t(`resultats.${niveau}_titre`),
-      texte: this.i18n.t(`resultats.${niveau}_texte`),
-    };
+    const rate = this.resultat()?.tauxReussite ?? 0;
+    if (rate >= 90) return { icone: '🏆', titre: 'Excellent!', texte: 'Outstanding work on this quiz.' };
+    if (rate >= 70) return { icone: '🎉', titre: 'Great work!', texte: 'You are making strong progress.' };
+    if (rate >= 40) return { icone: '👍', titre: 'Good effort!', texte: 'A little more practice will help.' };
+    return { icone: '💪', titre: 'Keep learning!', texte: 'Every attempt is a chance to improve.' };
   });
 
   constructor() {
-    // Si la page est rechargée, la liste des quiz est vide : on la recharge
-    if (this.quizService.quizzes().length === 0) {
-      this.quizService.loadQuizzes().subscribe();
+    if (this.quizService.quizzes().length === 0) this.quizService.loadQuizzes().subscribe();
+    const result = this.resultat();
+    if (result) {
+      // XP is awarded by ProgressService when the attempt is submitted; here we only record history and ranking.
+      this.historique.ajouter(result);
+      this.classement.ajouter(result);
     }
+  }
 
-    // On garde cette partie dans l'historique et le classement (sans doublon si la page est rechargée)
-    const r = this.resultat();
-    if (r) {
-      this.historique.ajouter(r);
-      this.classement.ajouter(r);
-    }
+  private readNavigationState(): NavigationResultState | undefined {
+    if (!this.isBrowser) return undefined;
+    const state: unknown = window.history.state;
+    return state && typeof state === 'object' ? state as NavigationResultState : undefined;
+  }
+
+  private readResult(): Resultat | undefined {
+    const navigationResult = this.readNavigationState()?.resultat;
+    if (navigationResult) return navigationResult;
+    const userId = this.auth.profile()?.id;
+    return userId
+      ? this.historique.parties().find((result) => result.studentId === userId)
+      : undefined;
+  }
+
+  private traduire(value: Texte | undefined): string {
+    if (typeof value === 'string') return value;
+    if (!value) return '—';
+    return value[this.i18n.langue()] ?? value.fr;
+  }
+
+  private readProgress(): ResultProgress {
+    const state = this.readNavigationState();
+    return {
+      level: state?.level ?? LEVELS[0],
+      nextLevel: state?.nextLevel ?? LEVELS[1],
+      totalXp: state?.totalXp ?? 0,
+      levelProgress: state?.levelProgress ?? 0,
+      levelledUp: state?.levelledUp ?? false,
+    };
   }
 }

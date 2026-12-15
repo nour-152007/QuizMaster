@@ -1,59 +1,43 @@
 <header class="entete">
-  <svg class="logo" viewBox="0 0 64 64" width="56" height="56" role="img" [attr.aria-label]="i18n.t('creer.logo_aria')">
-    <rect width="64" height="64" rx="16" fill="#14213d" />
-    <path d="M32 12l5.5 13.5L52 27l-11 9.5L44 51l-12-7.5L20 51l3-14.5L12 27l14.5-1.5z" fill="#3b9dff" />
-  </svg>
-  <h1>{{ i18n.t('creer.titre') }}</h1>
-  <p class="sous-titre">{{ i18n.t('creer.sous_titre') }}</p>
+  <h1>{{ i18n.translate('creer.titre') }}</h1>
+  <p class="sous-titre">{{ i18n.translate('creer.sous_titre') }}</p>
 </header>
 
 <form [formGroup]="form" (ngSubmit)="enregistrer()">
   <section class="carte">
-    <label for="titre">{{ i18n.t('creer.titre_quiz') }}</label>
-    <input id="titre" formControlName="titre" [placeholder]="i18n.t('creer.titre_placeholder')">
-    @if (titre.touched && titre.invalid) {
-      <p class="erreur">
-        @if (titre.hasError('required')) {
-          {{ i18n.t('creer.err_titre_requis') }}
-        } @else {
-          {{ i18n.t('creer.err_titre_espaces') }}
-        }
-      </p>
-    }
+    <fieldset class="mode-picker"><legend>Assessment mode</legend>
+      <label class="mode-option"><input type="radio" formControlName="mode" value="test"><span><strong>Practice test</strong><small>Immediate feedback and question review.</small></span></label>
+      <label class="mode-option"><input type="radio" formControlName="mode" value="examen"><span><strong>Formal exam</strong><small>Configure exam timing and result release.</small></span></label>
+    </fieldset>
+    <label for="titre">{{ i18n.translate('creer.titre_quiz') }}</label>
+    <input id="titre" formControlName="titre" [placeholder]="i18n.translate('creer.titre_placeholder')">
+    @if (titre.touched && titre.invalid) {<p class="erreur">{{ i18n.translate(titre.hasError('required') ? 'creer.err_titre_requis' : 'creer.err_titre_espaces') }}</p>}
 
     <div class="ligne">
-      <div class="champ">
-        <label for="categorie">{{ i18n.t('creer.categorie') }}</label>
-        <select id="categorie" formControlName="categorie">
-          <option value="" disabled>{{ i18n.t('creer.choisir_categorie') }}</option>
-          @for (c of categories; track c.cle) {
-            <option [value]="c.valeur">{{ i18n.t(c.cle) }}</option>
-          }
-        </select>
-        @if (categorie.touched && categorie.invalid) {
-          <p class="erreur">{{ i18n.t('creer.err_categorie') }}</p>
-        }
+      <div class="champ"><label for="categorie">{{ i18n.translate('creer.categorie') }}</label>
+        <select id="categorie" formControlName="categorie"><option value="" disabled>{{ i18n.translate('creer.choisir_categorie') }}</option>@for (c of categories; track c.cle) {<option [value]="c.valeur">{{ i18n.translate(c.cle) }}</option>}</select>
+        @if (categorie.touched && categorie.invalid) {<p class="erreur">{{ i18n.translate('creer.err_categorie') }}</p>}
       </div>
-
-      <div class="champ">
-        <label for="difficulte">{{ i18n.t('creer.difficulte') }}</label>
-        <select id="difficulte" formControlName="difficulte">
-          @for (d of difficultes; track d.cle) {
-            <option [value]="d.valeur">{{ i18n.t(d.cle) }}</option>
-          }
-        </select>
+      <div class="champ"><label for="difficulte">{{ i18n.translate('creer.difficulte') }}</label>
+        <select id="difficulte" formControlName="difficulte">@for (d of difficultes; track d.cle) {<option [value]="d.valeur">{{ i18n.translate(d.cle) }}</option>}</select>
       </div>
     </div>
+    <label for="description">Description (optional)</label><textarea id="description" formControlName="description" rows="3" maxlength="500"></textarea>
+    @if (modeExamen) {
+      <fieldset class="exam-settings"><legend>Exam settings</legend>
+        <label for="duration">Duration in minutes (optional)</label><input id="duration" type="number" formControlName="dureeMinutes" min="1" max="300" placeholder="No time limit">
+        @if (form.controls.dureeMinutes.touched && form.controls.dureeMinutes.invalid) {<p class="erreur">Duration must be between 1 and 300 minutes.</p>}
+        <label for="attempt-limit">Maximum attempts per student (optional)</label><input id="attempt-limit" type="number" formControlName="nombreTentativesMax" min="1" max="20" placeholder="Unlimited">
+        @if (form.controls.nombreTentativesMax.touched && form.controls.nombreTentativesMax.invalid) {<p class="erreur">Maximum attempts must be between 1 and 20.</p>}
+        <label for="opens-at">Opening date and time (optional)</label><input id="opens-at" type="datetime-local" formControlName="dateOuverture">
+        <label for="closes-at">Closing date and time (optional)</label><input id="closes-at" type="datetime-local" formControlName="dateFermeture">
+        @if (datesInvalides) {<p class="erreur" role="alert">Closing time must be after opening time.</p>}
+        <label class="toggle"><input type="checkbox" formControlName="afficherScoreImmediatement"><span>Show score after submission</span></label>
+        <label class="toggle"><input type="checkbox" formControlName="afficherCorrectionsApres"><span>Show answer corrections after submission</span></label>
+      </fieldset>
+    }
   </section>
-
-  <app-liste-questions
-    [questions]="questions"
-    (ajouter)="ajouterQuestion()"
-    (supprimer)="supprimerQuestion($event)" />
-
-  @if (questions.hasError('minQuestions')) {
-    <p class="erreur">{{ i18n.t('creer.err_min_questions') }}</p>
-  }
-
-  <button type="submit" class="enregistrer">{{ i18n.t('creer.enregistrer') }}</button>
+  <app-liste-questions [questions]="questions" (ajouter)="ajouterQuestion()" (supprimer)="supprimerQuestion($event)" />
+  @if (questions.hasError('minQuestions')) {<p class="erreur">{{ i18n.translate('creer.err_min_questions') }}</p>}
+  <button type="submit" class="enregistrer" [disabled]="form.invalid || datesInvalides">{{ i18n.translate('creer.enregistrer') }}</button>
 </form>

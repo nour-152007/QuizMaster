@@ -1,8 +1,9 @@
-import { Component, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { Component, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LangueSelector } from '../langue-selector/langue-selector';
+import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { LangueSelector } from '../langue-selector/langue-selector';
 
 @Component({
   selector: 'app-navbar',
@@ -11,46 +12,34 @@ import { I18nService } from '../../core/services/i18n.service';
   styleUrl: './navbar.css',
 })
 export class Navbar {
+  readonly auth = inject(AuthService);
   readonly i18n = inject(I18nService);
+  readonly menuOpen = signal(false);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-
-  readonly sombre = signal(this.isBrowser && this.readInitialTheme());
-  darkMode = this.sombre();
+  readonly darkMode = signal(this.readInitialTheme());
 
   constructor() {
     effect(() => {
-      const actif = this.sombre();
-      this.darkMode = actif;
       if (!this.isBrowser) return;
-
-      document.body.classList.toggle('sombre', actif);
-      document.documentElement.classList.toggle('dark-mode', actif);
-      try {
-        localStorage.setItem('theme', actif ? 'sombre' : 'clair');
-        localStorage.setItem('quizmaster.theme', actif ? 'dark' : 'light');
-      } catch (error) {
-        console.warn('Could not save the theme preference:', error);
-      }
+      const dark = this.darkMode();
+      document.body.classList.toggle('sombre', dark);
+      document.documentElement.classList.toggle('dark-mode', dark);
+      try { localStorage.setItem('quizmaster.theme', dark ? 'dark' : 'light'); } catch { /* Theme preference is optional. */ }
     });
   }
 
-  basculer(): void {
-    this.sombre.update((v) => !v);
-  }
+  toggleMenu(): void { this.menuOpen.update((open) => !open); }
+  closeMenu(): void { this.menuOpen.set(false); }
+  toggleTheme(): void { this.darkMode.update((dark) => !dark); }
 
-  toggleTheme(): void {
-    this.basculer();
+  logout(): void {
+    this.closeMenu();
+    this.auth.logout();
   }
 
   private readInitialTheme(): boolean {
-    if (typeof localStorage === 'undefined') return false;
-    try {
-      return (
-        localStorage.getItem('theme') === 'sombre' ||
-        localStorage.getItem('quizmaster.theme') === 'dark'
-      );
-    } catch {
-      return false;
-    }
+    if (!this.isBrowser) return false;
+    try { return localStorage.getItem('quizmaster.theme') === 'dark' || localStorage.getItem('theme') === 'sombre'; }
+    catch { return false; }
   }
 }
