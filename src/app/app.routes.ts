@@ -130,6 +130,15 @@ export const routes: Routes = [
 
   // Passage quiz
   {
+    path: 'quiz/:id/acces',
+    canActivate: [signedIn, quizParticipant],
+    title: 'Accès au quiz | QuizMaster',
+    resolve: {
+      quiz: (route: ActivatedRouteSnapshot) => inject(QuizService).loadQuizById(Number(route.paramMap.get('id'))),
+    },
+    loadComponent: () => import('./features/passage-quiz/quiz-access').then((m) => m.QuizAccess),
+  },
+  {
     path: 'quiz/:id',
     canActivate: [signedIn, quizParticipant],
     title: 'Take a quiz | QuizMaster',
@@ -143,14 +152,12 @@ export const routes: Routes = [
             if (!quiz) throw new Error('Quiz introuvable');
             const profile = auth.profile();
             if (!profile) throw new Error('Connexion requise');
-            if (quiz.ownerId) {
-              const teacherPreview = profile.role === 'teacher' && profile.id === quiz.ownerId;
-              if (!teacherPreview) {
-                const code = route.queryParamMap.get('code')?.trim().toUpperCase();
-                const attemptsReached = Boolean(quiz.nombreTentativesMax && history.nombreTentatives(quiz.id, profile.id) >= quiz.nombreTentativesMax);
-                if (profile.role !== 'student' || !quiz.code || code !== quiz.code.toUpperCase() || quizService.etatAcces(quiz) !== 'disponible' || attemptsReached) {
-                  throw new Error('Accès au quiz indisponible');
-                }
+            const teacherPreview = profile.role === 'teacher' && quiz.ownerId !== undefined && profile.id === quiz.ownerId;
+            if (!teacherPreview) {
+              const code = route.queryParamMap.get('code')?.trim().toUpperCase();
+              const attemptsReached = Boolean(quiz.nombreTentativesMax && history.nombreTentatives(quiz.id, profile.id) >= quiz.nombreTentativesMax);
+              if (profile.role !== 'student' || !quiz.code || code !== quiz.code.toUpperCase() || quizService.etatAcces(quiz) !== 'disponible' || attemptsReached) {
+                throw new Error('Accès au quiz indisponible');
               }
             }
             return quiz;

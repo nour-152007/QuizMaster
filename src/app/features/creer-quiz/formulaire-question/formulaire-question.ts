@@ -28,8 +28,8 @@ export class FormulaireQuestion {
   }
 
   get indexBonneReponse(): number | null {
-    const val = this.bonneReponse.value;
-    return typeof val === 'number' ? val : null;
+    const value = this.bonneReponse.value;
+    return typeof value === 'number' ? value : null;
   }
 
   get choixIncomplets() {

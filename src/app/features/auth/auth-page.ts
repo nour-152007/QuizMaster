@@ -162,8 +162,8 @@ export class AuthPage {
           const role = this.auth.profile()?.role;
           const requested = this.route.snapshot.queryParamMap.get('returnUrl');
           const prefix = role === 'teacher' ? '/professeur/dashboard' : '/etudiant/dashboard';
-          const target = requested?.startsWith(prefix) ? requested : prefix;
-          void this.router.navigate([target]);
+          const target = this.safeReturnUrl(requested) ?? prefix;
+          void this.router.navigateByUrl(target);
         }
       }
     } catch {
@@ -188,5 +188,15 @@ export class AuthPage {
       'email-exists': 'An account with this email already exists.',
     };
     this.error.set(messages[result.reason]);
+  }
+
+  private safeReturnUrl(value: string | null): ReturnType<Router['parseUrl']> | null {
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
+    try {
+      const url = this.router.parseUrl(value);
+      return url.root.children['primary'] ? url : null;
+    } catch {
+      return null;
+    }
   }
 }

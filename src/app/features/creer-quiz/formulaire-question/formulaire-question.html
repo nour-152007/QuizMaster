@@ -4,23 +4,19 @@
       <span class="num" aria-hidden="true">{{ numero() }}</span>
       <legend>{{ i18n.translate('creer.question') }} {{ numero() }}</legend>
     </div>
-
     <div class="question-meta">
       @if (indexBonneReponse !== null) {
-        <span class="badge-reponse definie">
-          ✓ {{ i18n.translate('creer.bonne_reponse') }} : {{ i18n.translate('creer.choix') }} {{ indexBonneReponse + 1 }}
-        </span>
+        <span class="badge-reponse definie">Bonne reponse : {{ i18n.translate('creer.choix') }} {{ indexBonneReponse + 1 }}</span>
       } @else {
-        <span class="badge-reponse">{{ i18n.translate('creer.aucune_reponse') }}</span>
+        <span class="badge-reponse">Reponse a definir</span>
       }
-
       <button
         type="button"
         class="supprimer"
         [disabled]="enSuppression()"
-        [attr.aria-label]="i18n.translate('creer.supprimer_aria') + ' ' + numero()"
+        [attr.aria-label]="i18n.translate('creer.supprimer') + ' ' + numero()"
         (click)="supprimer.emit()">
-        🗑️ {{ i18n.translate('creer.supprimer') }}
+        Supprimer
       </button>
     </div>
   </div>
@@ -40,17 +36,15 @@
     }
   </div>
 
-  <div class="choix-grille" formArrayName="choix">
+  <div formArrayName="choix" class="choix-grille">
     @for (choice of choix.controls; track choice; let i = $index) {
       <div class="choix-item" [class.est-correct]="indexBonneReponse === i">
-        <label class="choix-badge" [for]="'choice-' + numero() + '-' + i">
-          {{ i + 1 }}<span class="requis-mini" aria-hidden="true">*</span>
-        </label>
+        <label class="choix-badge" [for]="'choice-' + numero() + '-' + i">{{ i + 1 }}</label>
         <input
           [id]="'choice-' + numero() + '-' + i"
           [formControlName]="i"
           required
-          [attr.aria-label]="i18n.translate('creer.choix') + ' ' + (i + 1) + ' (' + i18n.translate('creer.obligatoire') + ')'"
+          [attr.aria-label]="i18n.translate('creer.choix') + ' ' + (i + 1)"
           [placeholder]="i18n.translate('creer.choix') + ' ' + (i + 1)">
       </div>
     }
@@ -71,7 +65,7 @@
       @for (choice of choix.controls; track choice; let i = $index) {
         <label class="pastille">
           <input type="radio" formControlName="bonneReponse" [value]="i">
-          <span>✓ {{ i18n.translate('creer.choix') }} {{ i + 1 }}</span>
+          <span>{{ i18n.translate('creer.choix') }} {{ i + 1 }}</span>
         </label>
       }
     </div>

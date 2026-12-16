@@ -5,7 +5,8 @@ import { catchError, finalize, map, Observable, of, tap } from 'rxjs';
 import { Quiz, StatutQuiz } from '../../shared/models/quiz.model';
 import { AuthService } from './auth.service';
 
-export type EtatAccesQuiz = 'introuvable' | 'brouillon' | 'ferme' | 'a-venir' | 'expire' | 'disponible';
+export type EtatAccesQuiz =
+  'introuvable' | 'brouillon' | 'ferme' | 'desactive' | 'a-venir' | 'expire' | 'disponible';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
@@ -69,6 +70,7 @@ export class QuizService {
     const status: StatutQuiz = quiz.statut ?? (quiz.published ? 'publie' : 'brouillon');
     if (status === 'brouillon') return 'brouillon';
     if (status === 'ferme') return 'ferme';
+    if (status === 'desactive') return 'desactive';
     if (quiz.dateOuverture) {
       const ouverture = Date.parse(quiz.dateOuverture);
       if (!Number.isFinite(ouverture)) return 'ferme';
@@ -96,35 +98,49 @@ export class QuizService {
   }
 
   fermerQuiz(id: number): Quiz | undefined {
+feature/manar-creation-mode-code
     const quiz = this.quizzesState().find((item) => item.id === id)
       ?? this.readCreatedQuizzes().find((item) => item.id === id);
     if (!quiz || !this.estProprietaireProfesseur(quiz)) return undefined;
     const closed = { ...quiz, statut: 'ferme' as const, published: false };
+
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
+    const closed = { ...quiz, statut: 'desactive' as const, published: true };
+ main
     this.updateQuiz(closed);
     return closed;
   }
 
-  addQuiz(quiz: Quiz): Quiz | null {
-    const profile = this.auth.profile();
-    if (profile?.role !== 'teacher' || !profile.teacherApproved) {
-      this.errorState.set('Action réservée aux enseignants autorisés.');
-      return null;
-    }
+  reouvrirQuiz(id: number): Quiz | undefined {
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
+    const reopened = { ...quiz, statut: 'publie' as const, published: true };
+    this.updateQuiz(reopened);
+    return reopened;
+  }
 
-    if (quiz.code && !this.codeAccesDisponible(quiz.code, quiz.id)) {
-      this.errorState.set('Ce code d’accès est déjà utilisé.');
-      return null;
-    }
+  modifierPlanification(
+    id: number,
+    dateOuverture: string | null,
+    dateFermeture: string | null,
+  ): Quiz | undefined {
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
+    const opening = dateOuverture ? Date.parse(dateOuverture) : NaN;
+    const closing = dateFermeture ? Date.parse(dateFermeture) : NaN;
+    if (
+      (dateOuverture && !Number.isFinite(opening)) ||
+      (dateFermeture && !Number.isFinite(closing)) ||
+      (Number.isFinite(opening) && Number.isFinite(closing) && closing <= opening)
+    )
+      return undefined;
+    const updated = { ...quiz, dateOuverture, dateFermeture };
+    this.updateQuiz(updated);
+    return updated;
+  }
 
-    const estPublie = quiz.published === true || quiz.statut === 'publie';
-    const securedQuiz: Quiz = {
-      ...quiz,
-      ownerId: profile.id,
-      published: estPublie,
-      statut: quiz.statut ?? (estPublie ? 'publie' : 'brouillon'),
-      code: estPublie ? (quiz.code ?? this.genererCodeUnique()) : quiz.code,
-    };
-
+  addQuiz(quiz: Quiz): void {
     // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
     const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [securedQuiz]);
     this.quizzesState.set(this.mergeById(this.quizzesState(), [securedQuiz]));
@@ -168,10 +184,17 @@ export class QuizService {
 
   private genererCodeUnique(): string {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const codes = new Set([...this.quizzesState(), ...this.readCreatedQuizzes()].map((quiz) => quiz.code).filter((code): code is string => Boolean(code)));
+    const codes = new Set(
+      [...this.quizzesState(), ...this.readCreatedQuizzes()]
+        .map((quiz) => quiz.code)
+        .filter((code): code is string => Boolean(code)),
+    );
     let code = '';
     do {
-      code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+      code = Array.from(
+        { length: 6 },
+        () => alphabet[Math.floor(Math.random() * alphabet.length)],
+      ).join('');
     } while (codes.has(code));
     return code;
   }
@@ -181,9 +204,15 @@ export class QuizService {
     try {
       const raw = localStorage.getItem(this.storageKey);
       const parsed: unknown = JSON.parse(raw ?? '[]');
-      return Array.isArray(parsed) ? parsed.filter((item): item is Quiz =>
-        typeof item === 'object' && item !== null && typeof (item as Quiz).id === 'number' && Array.isArray((item as Quiz).questions),
-      ) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (item): item is Quiz =>
+              typeof item === 'object' &&
+              item !== null &&
+              typeof (item as Quiz).id === 'number' &&
+              Array.isArray((item as Quiz).questions),
+          )
+        : [];
     } catch (error) {
       console.error('Could not read saved quizzes:', error);
       return [];
@@ -199,5 +228,4 @@ export class QuizService {
       this.errorState.set('Impossible d’enregistrer le quiz sur cet appareil.');
     }
   }
-
 }
