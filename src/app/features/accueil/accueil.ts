@@ -1,15 +1,19 @@
 
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/services/i18n.service';
 
 @Component({
   selector: 'app-accueil',
-  imports: [RouterLink],
+  imports: [RouterLink, NgOptimizedImage],
   template: `
     <section class="hero" aria-labelledby="welcome-title">
       <p class="eyebrow">{{ i18n.translate('accueil.eyebrow') }}</p>
-      <h1 id="welcome-title">{{ i18n.translate('accueil.title') }}</h1>
+      <div class="welcome-title-row">
+        <img class="welcome-logo" ngSrc="/logo-quizmaster.svg" width="82" height="91" alt="" aria-hidden="true" priority>
+        <h1 id="welcome-title">{{ i18n.translate('accueil.title') }}</h1>
+      </div>
       <p class="intro">{{ i18n.translate('accueil.description') }}</p>
       <a routerLink="/catalogue" class="button">
         {{ i18n.translate('accueil.cta') }}
@@ -55,9 +59,24 @@ import { I18nService } from '../../core/services/i18n.service';
       letter-spacing: .14em;
     }
 
+    .welcome-title-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(.75rem, 2.5vw, 1.5rem);
+      margin: .65rem 0 1rem;
+    }
+
+    .welcome-logo {
+      display: block;
+      width: clamp(3.5rem, 10vw, 5.125rem);
+      height: auto;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 .4rem .8rem rgba(0, 0, 0, .2));
+    }
+
     .hero h1 {
       max-width: 700px;
-      margin: .65rem auto 1rem;
+      margin: 0;
       font-size: clamp(2.5rem, 7vw, 5.2rem);
       line-height: 1.02;
       letter-spacing: -.055em;
@@ -85,6 +104,12 @@ import { I18nService } from '../../core/services/i18n.service';
     .button:focus-visible {
       outline: 3px solid #f4bd50;
       outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .welcome-title-row { gap: .65rem; }
+      .welcome-logo { width: 3.25rem; }
+      .hero h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
     }
   `
 })
