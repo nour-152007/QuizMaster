@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 80" fill="none" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">QuizMaster graduation cap and checked light bulb</title>
+  <defs>
+    <linearGradient id="qm-logo-gradient" x1="9" y1="9" x2="64" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7137F2"/>
+      <stop offset=".55" stop-color="#5368F4"/>
+      <stop offset="1" stop-color="#06BFD5"/>
+    </linearGradient>
+  </defs>
+  <path d="M5 19 35 5l32 14-32 15L5 19Z" fill="url(#qm-logo-gradient)"/>
+  <path d="M16 25v5c0 5 8 9 19 9s19-4 19-9v-5L35 34 16 25Z" fill="url(#qm-logo-gradient)"/>
+  <path d="M64 19v17" stroke="#06BFD5" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M59.5 35h9L64 43l-4.5-8Z" fill="#06BFD5"/>
+  <path d="M20 54a16 16 0 1 1 32 0c0 6-3.5 10-7.5 14H27.5C23.5 64 20 60 20 54Z" fill="#F7F8FF" stroke="url(#qm-logo-gradient)" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="m26.5 53 7 7 13-15" stroke="url(#qm-logo-gradient)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 70h14m-11 5h8" stroke="url(#qm-logo-gradient)" stroke-width="4.5" stroke-linecap="round"/>
+</svg>
