@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ClassementService } from '../../core/services/classement.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { EntreeClassement } from '../../shared/models/quiz.model';
 import { TextePipe } from '../../shared/pipes/texte.pipe';
@@ -13,6 +14,7 @@ import { TextePipe } from '../../shared/pipes/texte.pipe';
   templateUrl: './classement.html',
 })
 export class Classement {
+  readonly i18n = inject(I18nService);
   private readonly classement = inject(ClassementService);
   private readonly quizService = inject(QuizService);
 
