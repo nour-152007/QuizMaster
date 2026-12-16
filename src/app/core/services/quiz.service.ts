@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { catchError, finalize, map, Observable, of, tap } from 'rxjs';
 import { Quiz, StatutQuiz } from '../../shared/models/quiz.model';
-import { AuthService } from './auth.service';
 
 export type EtatAccesQuiz =
   'introuvable' | 'brouillon' | 'ferme' | 'desactive' | 'a-venir' | 'expire' | 'disponible';
@@ -11,7 +10,6 @@ export type EtatAccesQuiz =
 @Injectable({ providedIn: 'root' })
 export class QuizService {
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly dataUrl = '/data/quiz.json';
   private readonly storageKey = 'quizmaster.created-quizzes';
@@ -55,16 +53,6 @@ export class QuizService {
     return this.quizzesState().find((quiz) => quiz.code?.toUpperCase() === normalized);
   }
 
-  codeAccesDisponible(code: string, quizIdExclu?: number): boolean {
-    const normalized = code.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(normalized)) return false;
-    return ![...this.quizzesState(), ...this.readCreatedQuizzes()].some(
-      (quiz) => quiz.id !== quizIdExclu && quiz.code?.toUpperCase() === normalized,
-    );
-  }
-
-  genererCodeAcces(): string { return this.genererCodeUnique(); }
-
   etatAcces(quiz: Quiz | undefined, maintenant = new Date()): EtatAccesQuiz {
     if (!quiz) return 'introuvable';
     const status: StatutQuiz = quiz.statut ?? (quiz.published ? 'publie' : 'brouillon');
@@ -84,9 +72,8 @@ export class QuizService {
   }
 
   publierQuiz(id: number): Quiz | undefined {
-    const quiz = this.quizzesState().find((item) => item.id === id)
-      ?? this.readCreatedQuizzes().find((item) => item.id === id);
-    if (!quiz || !this.estProprietaireProfesseur(quiz)) return undefined;
+    const quiz = this.quizzesState().find((item) => item.id === id);
+    if (!quiz || quiz.ownerId === undefined) return undefined;
     const published: Quiz = {
       ...quiz,
       code: quiz.code ?? this.genererCodeUnique(),
@@ -98,16 +85,9 @@ export class QuizService {
   }
 
   fermerQuiz(id: number): Quiz | undefined {
-feature/manar-creation-mode-code
-    const quiz = this.quizzesState().find((item) => item.id === id)
-      ?? this.readCreatedQuizzes().find((item) => item.id === id);
-    if (!quiz || !this.estProprietaireProfesseur(quiz)) return undefined;
-    const closed = { ...quiz, statut: 'ferme' as const, published: false };
-
     const quiz = this.quizzesState().find((item) => item.id === id);
     if (!quiz || quiz.ownerId === undefined) return undefined;
     const closed = { ...quiz, statut: 'desactive' as const, published: true };
- main
     this.updateQuiz(closed);
     return closed;
   }
@@ -142,38 +122,21 @@ feature/manar-creation-mode-code
 
   addQuiz(quiz: Quiz): void {
     // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
-    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [securedQuiz]);
-    this.quizzesState.set(this.mergeById(this.quizzesState(), [securedQuiz]));
+    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
+    this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
     this.writeCreatedQuizzes(savedQuizzes);
-    return securedQuiz;
   }
 
   updateQuiz(quiz: Quiz): void {
-    if (!this.estProprietaireProfesseur(quiz)) {
-      this.errorState.set('Action réservée aux enseignants autorisés.');
-      return;
-    }
     const quizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
     this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
     this.writeCreatedQuizzes(quizzes);
   }
 
   deleteQuiz(id: number): void {
-    const cible = this.quizzesState().find((quiz) => quiz.id === id)
-      ?? this.readCreatedQuizzes().find((quiz) => quiz.id === id);
-    if (!cible || !this.estProprietaireProfesseur(cible)) {
-      this.errorState.set('Action réservée aux enseignants autorisés.');
-      return;
-    }
     const quizzes = this.readCreatedQuizzes().filter((quiz) => quiz.id !== id);
     this.quizzesState.update((current) => current.filter((quiz) => quiz.id !== id));
     this.writeCreatedQuizzes(quizzes);
-  }
-
-  private estProprietaireProfesseur(quiz: Quiz): boolean {
-    const profile = this.auth.profile();
-    if (profile?.role !== 'teacher' || !profile.teacherApproved) return false;
-    return quiz.ownerId !== undefined && quiz.ownerId === profile.id;
   }
 
   private mergeById(base: Quiz[], extras: Quiz[]): Quiz[] {

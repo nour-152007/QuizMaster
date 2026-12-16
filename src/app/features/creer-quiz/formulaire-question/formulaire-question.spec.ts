@@ -20,20 +20,6 @@ describe('FormulaireQuestion', () => {
     fixture.componentRef.setInput('numero', 1);
     fixture.detectChanges();
     component = fixture.componentInstance;
-    fixture.componentRef.setInput(
-      'question',
-      new FormGroup({
-        enonce: new FormControl(''),
-        choix: new FormArray([
-          new FormControl(''),
-          new FormControl(''),
-          new FormControl(''),
-          new FormControl(''),
-        ]),
-        bonneReponse: new FormControl<number | null>(null),
-      }),
-    );
-    fixture.componentRef.setInput('numero', 1);
     await fixture.whenStable();
   });
 
