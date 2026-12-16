@@ -1,6 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
@@ -35,12 +43,16 @@ export class CreerQuiz {
   readonly i18n = inject(I18nService);
 
   readonly categories = [
-    { valeur: 'Développement web', cle: 'cat.web' }, { valeur: 'Bases de données', cle: 'cat.bdd' },
-    { valeur: 'Sécurité', cle: 'cat.securite' }, { valeur: 'Mathématiques', cle: 'cat.maths' },
+    { valeur: 'Développement web', cle: 'cat.web' },
+    { valeur: 'Bases de données', cle: 'cat.bdd' },
+    { valeur: 'Sécurité', cle: 'cat.securite' },
+    { valeur: 'Mathématiques', cle: 'cat.maths' },
     { valeur: 'Culture générale', cle: 'cat.culture' },
   ];
   readonly difficultes = [
-    { valeur: 'Facile', cle: 'diff.facile' }, { valeur: 'Moyen', cle: 'diff.moyen' }, { valeur: 'Difficile', cle: 'diff.difficile' },
+    { valeur: 'Facile', cle: 'diff.facile' },
+    { valeur: 'Moyen', cle: 'diff.moyen' },
+    { valeur: 'Difficile', cle: 'diff.difficile' },
   ];
   readonly form = this.fb.group({
     titre: ['', [Validators.required, titreSansEspaces]],
@@ -57,12 +69,22 @@ export class CreerQuiz {
     questions: this.fb.array<FormGroup>([], minQuestions),
   });
 
-  constructor() { for (let index = 0; index < 5; index++) this.ajouterQuestion(); }
+  constructor() {
+    for (let index = 0; index < 5; index++) this.ajouterQuestion();
+  }
 
-  get questions() { return this.form.controls.questions; }
-  get titre() { return this.form.controls.titre; }
-  get categorie() { return this.form.controls.categorie; }
-  get modeExamen(): boolean { return this.form.controls.mode.value === 'examen'; }
+  get questions() {
+    return this.form.controls.questions;
+  }
+  get titre() {
+    return this.form.controls.titre;
+  }
+  get categorie() {
+    return this.form.controls.categorie;
+  }
+  get modeExamen(): boolean {
+    return this.form.controls.mode.value === 'examen';
+  }
 
   get datesInvalides(): boolean {
     const { dateOuverture, dateFermeture } = this.form.getRawValue();
@@ -73,31 +95,49 @@ export class CreerQuiz {
   }
 
   ajouterQuestion(): void {
-    this.questions.push(this.fb.group({
-      enonce: ['', Validators.required],
-      choix: this.fb.array([0, 1, 2, 3].map(() => this.fb.control('', Validators.required)), choixDistincts),
-      bonneReponse: this.fb.control<number | null>(null, Validators.required),
-    }));
+    this.questions.push(
+      this.fb.group({
+        enonce: ['', Validators.required],
+        choix: this.fb.array(
+          [0, 1, 2, 3].map(() => this.fb.control('', Validators.required)),
+          choixDistincts,
+        ),
+        bonneReponse: this.fb.control<number | null>(null, Validators.required),
+      }),
+    );
   }
 
-  supprimerQuestion(index: number): void { this.questions.removeAt(index); }
+  supprimerQuestion(index: number): void {
+    this.questions.removeAt(index);
+  }
 
   enregistrer(): void {
-    if (this.form.invalid || this.datesInvalides) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || this.datesInvalides) {
+      this.form.markAllAsTouched();
+      return;
+    }
     const value = this.form.getRawValue();
     const quiz: Quiz = {
-      id: Date.now(), titre: (value.titre ?? '').trim(), categorie: value.categorie ?? '',
-      difficulte: value.difficulte as Difficulte, mode: value.mode as ModeEvaluation,
+      id: Date.now(),
+      titre: (value.titre ?? '').trim(),
+      categorie: value.categorie ?? '',
+      difficulte: value.difficulte as Difficulte,
+      mode: value.mode as ModeEvaluation,
       description: (value.description ?? '').trim(),
       dureeMinutes: value.mode === 'examen' ? value.dureeMinutes : null,
       nombreTentativesMax: value.mode === 'examen' ? value.nombreTentativesMax : null,
-      dateOuverture: value.mode === 'examen' && value.dateOuverture ? new Date(value.dateOuverture).toISOString() : null,
-      dateFermeture: value.mode === 'examen' && value.dateFermeture ? new Date(value.dateFermeture).toISOString() : null,
-      afficherScoreImmediatement: value.mode !== 'examen' || value.afficherScoreImmediatement === true,
+      dateOuverture: value.dateOuverture ? new Date(value.dateOuverture).toISOString() : null,
+      dateFermeture: value.dateFermeture ? new Date(value.dateFermeture).toISOString() : null,
+      afficherScoreImmediatement:
+        value.mode !== 'examen' || value.afficherScoreImmediatement === true,
       afficherCorrectionsApres: value.mode !== 'examen' || value.afficherCorrectionsApres === true,
-      ownerId: this.auth.profile()?.id, published: false, statut: 'brouillon', createdAt: new Date().toISOString(),
+      ownerId: this.auth.profile()?.id,
+      published: false,
+      statut: 'brouillon',
+      createdAt: new Date().toISOString(),
       questions: value.questions.map((question, index) => ({
-        id: index + 1, texte: String(question['enonce'] ?? '').trim(),
+        id: index + 1,
+        texte: String(question['enonce'] ?? '').trim(),
         choix: (question['choix'] as string[]).map((choice) => choice.trim()),
         bonneReponse: question['bonneReponse'] as number,
       })),

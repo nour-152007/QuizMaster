@@ -23,15 +23,18 @@
       </div>
     </div>
     <label for="description">Description (optional)</label><textarea id="description" formControlName="description" rows="3" maxlength="500"></textarea>
+    <fieldset class="exam-settings"><legend>Availability schedule</legend>
+      <p>New quizzes are saved as drafts. Publish them from teacher dashboard when ready.</p>
+      <label for="opens-at">Opening date and time (optional)</label><input id="opens-at" type="datetime-local" formControlName="dateOuverture">
+      <label for="closes-at">Closing date and time (optional)</label><input id="closes-at" type="datetime-local" formControlName="dateFermeture">
+      @if (datesInvalides) {<p class="erreur" role="alert">Closing time must be after opening time.</p>}
+    </fieldset>
     @if (modeExamen) {
       <fieldset class="exam-settings"><legend>Exam settings</legend>
         <label for="duration">Duration in minutes (optional)</label><input id="duration" type="number" formControlName="dureeMinutes" min="1" max="300" placeholder="No time limit">
         @if (form.controls.dureeMinutes.touched && form.controls.dureeMinutes.invalid) {<p class="erreur">Duration must be between 1 and 300 minutes.</p>}
         <label for="attempt-limit">Maximum attempts per student (optional)</label><input id="attempt-limit" type="number" formControlName="nombreTentativesMax" min="1" max="20" placeholder="Unlimited">
         @if (form.controls.nombreTentativesMax.touched && form.controls.nombreTentativesMax.invalid) {<p class="erreur">Maximum attempts must be between 1 and 20.</p>}
-        <label for="opens-at">Opening date and time (optional)</label><input id="opens-at" type="datetime-local" formControlName="dateOuverture">
-        <label for="closes-at">Closing date and time (optional)</label><input id="closes-at" type="datetime-local" formControlName="dateFermeture">
-        @if (datesInvalides) {<p class="erreur" role="alert">Closing time must be after opening time.</p>}
         <label class="toggle"><input type="checkbox" formControlName="afficherScoreImmediatement"><span>Show score after submission</span></label>
         <label class="toggle"><input type="checkbox" formControlName="afficherCorrectionsApres"><span>Show answer corrections after submission</span></label>
       </fieldset>
