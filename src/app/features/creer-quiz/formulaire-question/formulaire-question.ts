@@ -12,6 +12,7 @@ export class FormulaireQuestion {
   readonly i18n = inject(I18nService);
   question = input.required<FormGroup>();
   numero = input.required<number>();
+  enSuppression = input(false);
   supprimer = output<void>();
 
   get choix() {
@@ -24,6 +25,11 @@ export class FormulaireQuestion {
 
   get bonneReponse() {
     return this.question().get('bonneReponse')!;
+  }
+
+  get indexBonneReponse(): number | null {
+    const value = this.bonneReponse.value;
+    return typeof value === 'number' ? value : null;
   }
 
   get choixIncomplets() {

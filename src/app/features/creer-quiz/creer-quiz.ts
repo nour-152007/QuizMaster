@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AbstractControl,
@@ -41,6 +41,8 @@ export class CreerQuiz {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   readonly i18n = inject(I18nService);
+  readonly questionsEnSuppression = signal<ReadonlySet<FormGroup>>(new Set());
+  private readonly suppressionTimers = new Set<ReturnType<typeof setTimeout>>();
 
   readonly categories = [
     { valeur: 'Développement web', cle: 'cat.web' },
@@ -86,6 +88,10 @@ export class CreerQuiz {
     return this.form.controls.mode.value === 'examen';
   }
 
+  get progressionQuestions(): number {
+    return Math.min(100, this.questions.length * 20);
+  }
+
   get datesInvalides(): boolean {
     const { dateOuverture, dateFermeture } = this.form.getRawValue();
     if (!dateOuverture || !dateFermeture) return false;
@@ -108,7 +114,28 @@ export class CreerQuiz {
   }
 
   supprimerQuestion(index: number): void {
+    const question = this.questions.at(index);
+    if (question) {
+      this.questionsEnSuppression.update((courantes) => {
+        const prochaines = new Set(courantes);
+        prochaines.delete(question);
+        return prochaines;
+      });
+    }
     this.questions.removeAt(index);
+  }
+
+  demanderSuppression(index: number): void {
+    const question = this.questions.at(index);
+    if (!question || this.questionsEnSuppression().has(question)) return;
+
+    this.questionsEnSuppression.update((courantes) => new Set([...courantes, question]));
+    const timer = setTimeout(() => {
+      this.suppressionTimers.delete(timer);
+      const currentIndex = this.questions.controls.indexOf(question);
+      if (currentIndex !== -1) this.supprimerQuestion(currentIndex);
+    }, 180);
+    this.suppressionTimers.add(timer);
   }
 
   enregistrer(): void {
