@@ -15,6 +15,10 @@ import { QuizService } from '../../core/services/quiz.service';
 import { Difficulte, ModeEvaluation, Quiz } from '../../shared/models/quiz.model';
 import { ListeQuestions } from './liste-questions/liste-questions';
 
+const DUREE_ACCUEIL_MS = 3000;
+const DUREE_ANIMATION_SUPPRESSION_MS = 220;
+type CodeAccesMode = 'auto' | 'personnalise';
+
 function minQuestions(control: AbstractControl): ValidationErrors | null {
   return (control as FormArray).length >= 5 ? null : { minQuestions: true };
 }
@@ -29,9 +33,17 @@ function choixDistincts(control: AbstractControl): ValidationErrors | null {
   return new Set(values).size === values.length ? null : { choixDupliques: true };
 }
 
+export interface QuestionApercu {
+  numero: number;
+  enonce: string;
+  bonneReponse: number | null;
+  bonneReponseTexte: string;
+  complete: boolean;
+}
+
 @Component({
   selector: 'app-creer-quiz',
-  imports: [ReactiveFormsModule, ListeQuestions],
+  imports: [ReactiveFormsModule, RouterLink, ListeQuestions],
   templateUrl: './creer-quiz.html',
   styleUrl: './creer-quiz.scss',
 })
@@ -40,6 +52,8 @@ export class CreerQuiz {
   private readonly quizService = inject(QuizService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly i18n = inject(I18nService);
   readonly questionsEnSuppression = signal<ReadonlySet<FormGroup>>(new Set());
   private readonly suppressionTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -51,23 +65,25 @@ export class CreerQuiz {
     { valeur: 'Mathématiques', cle: 'cat.maths' },
     { valeur: 'Culture générale', cle: 'cat.culture' },
   ];
+  readonly modes: Array<{ valeur: ModeEvaluation; cle: string; detailCle: string }> = [
+    { valeur: 'test', cle: 'creer.mode_test', detailCle: 'creer.mode_test_detail' },
+    { valeur: 'revision', cle: 'creer.mode_revision', detailCle: 'creer.mode_revision_detail' },
+    { valeur: 'examen', cle: 'creer.mode_examen', detailCle: 'creer.mode_examen_detail' },
+    { valeur: 'temps-limite', cle: 'creer.mode_temps_limite', detailCle: 'creer.mode_temps_limite_detail' },
+  ];
   readonly difficultes = [
     { valeur: 'Facile', cle: 'diff.facile' },
     { valeur: 'Moyen', cle: 'diff.moyen' },
     { valeur: 'Difficile', cle: 'diff.difficile' },
   ];
+
   readonly form = this.fb.group({
-    titre: ['', [Validators.required, titreSansEspaces]],
-    categorie: ['', Validators.required],
-    difficulte: ['Facile', Validators.required],
-    mode: ['test' as ModeEvaluation, Validators.required],
-    description: [''],
-    dureeMinutes: [null as number | null, [Validators.min(1), Validators.max(300)]],
-    nombreTentativesMax: [null as number | null, [Validators.min(1), Validators.max(20)]],
-    dateOuverture: [''],
-    dateFermeture: [''],
-    afficherScoreImmediatement: [true],
-    afficherCorrectionsApres: [true],
+    titre: ['', [Validators.required, titreSansEspaces]], categorie: ['', Validators.required],
+    difficulte: ['Facile', Validators.required], mode: ['test' as ModeEvaluation, Validators.required],
+    description: [''], dureeMinutes: [null as number | null], nombreTentativesMax: [null as number | null],
+    dateOuverture: [''], dateFermeture: [''], afficherScoreImmediatement: [true], afficherCorrectionsApres: [true],
+    codeAccesMode: ['auto' as CodeAccesMode, Validators.required],
+    codeAcces: ['', [Validators.pattern(/^[A-Za-z0-9]{6}$/)]],
     questions: this.fb.array<FormGroup>([], minQuestions),
   });
 
@@ -92,12 +108,95 @@ export class CreerQuiz {
     return Math.min(100, this.questions.length * 20);
   }
 
-  get datesInvalides(): boolean {
-    const { dateOuverture, dateFermeture } = this.form.getRawValue();
-    if (!dateOuverture || !dateFermeture) return false;
+  readonly questionsCount = computed(() => this.formValue().questions?.length ?? this.questions.length);
+  readonly modeSelectionne = computed(() => this.formValue().mode ?? 'test');
+  readonly modeExamen = computed(() => this.modeSelectionne() === 'examen' || this.modeSelectionne() === 'temps-limite');
+  readonly modeSelectionneLabel = computed(() => {
+    const mode = this.modes.find((item) => item.valeur === this.modeSelectionne()) ?? this.modes[0];
+    return this.i18n.translate(mode.cle);
+  });
+  readonly progressionQuestions = computed(() => Math.min(100, Math.round((this.questionsCount() / 5) * 100)));
+
+  readonly datesInvalides = computed(() => {
+    const { mode, dateOuverture, dateFermeture } = this.formValue();
+    if (mode !== 'examen' || !dateOuverture || !dateFermeture) return false;
     const ouverture = Date.parse(dateOuverture);
     const fermeture = Date.parse(dateFermeture);
     return !Number.isFinite(ouverture) || !Number.isFinite(fermeture) || fermeture <= ouverture;
+  });
+
+  readonly codeAccesPersonnalise = computed(() => this.formValue().codeAccesMode === 'personnalise');
+  readonly codeAccesValide = computed(() => {
+    if (!this.codeAccesPersonnalise()) return true;
+    const code = String(this.formValue().codeAcces ?? '').trim().toUpperCase();
+    return /^[A-Z0-9]{6}$/.test(code) && this.quizService.codeAccesDisponible(code, this.brouillonQuizId ?? undefined);
+  });
+  readonly formValide = computed(() => this.formStatus() === 'VALID' && !this.datesInvalides() && this.codeAccesValide());
+
+  readonly questionsApercu = computed<QuestionApercu[]>(() => {
+    const rawQuestions = this.formValue().questions ?? [];
+    return rawQuestions.map((question, index) => {
+      const enonce = String(question['enonce'] ?? '').trim();
+      const choix = (question['choix'] as string[] | undefined) ?? [];
+      const bonneReponse = question['bonneReponse'] as number | null;
+      const choixRemplis = choix.length === 4 && choix.every((c) => String(c ?? '').trim().length > 0);
+      const choixUniques = new Set(choix.map((c) => String(c ?? '').trim().toLocaleLowerCase())).size === 4;
+      const bonneReponseTexte = bonneReponse !== null && bonneReponse !== undefined
+        ? String(choix[bonneReponse] ?? '').trim()
+        : '';
+
+      return {
+        numero: index + 1,
+        enonce,
+        bonneReponse,
+        bonneReponseTexte,
+        complete: enonce.length > 0 && choixRemplis && choixUniques && bonneReponse !== null && bonneReponse !== undefined,
+      };
+    });
+  });
+
+  readonly questionsCompletes = computed(
+    () => this.questionsApercu().filter((question) => question.complete).length,
+  );
+
+  constructor() {
+    // Charge les quiz existants afin de vérifier aussi les codes des quiz de démonstration.
+    this.quizService.loadQuizzes().subscribe();
+    if (!this.restaurerBrouillon()) {
+      for (let index = 0; index < 5; index++) this.ajouterQuestion();
+    }
+
+    effect(() => {
+      if (this.estProfesseur() && !this.accueilDejaLance) {
+        this.accueilDejaLance = true;
+        this.lancerEcranBienvenue();
+      } else if (!this.estProfesseur()) {
+        this.annulerMinuterieAccueil();
+        this.afficherAccueil.set(false);
+        this.accueilDejaLance = false;
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.annulerMinuterieAccueil();
+      for (const timer of this.suppressionTimers) clearTimeout(timer);
+      this.suppressionTimers.clear();
+    });
+  }
+
+  get questions() { return this.form.controls.questions; }
+  get titre() { return this.form.controls.titre; }
+  get categorie() { return this.form.controls.categorie; }
+  choisirModeCode(mode: CodeAccesMode): void {
+    this.form.controls.codeAccesMode.setValue(mode);
+    if (mode === 'auto') this.form.controls.codeAcces.setValue('');
+    this.form.controls.codeAcces.markAsTouched();
+  }
+
+  genererCodeAcces(): void {
+    this.form.controls.codeAccesMode.setValue('personnalise');
+    this.form.controls.codeAcces.setValue(this.quizService.genererCodeAcces());
+    this.form.controls.codeAcces.markAsTouched();
   }
 
   ajouterQuestion(): void {
@@ -169,7 +268,5 @@ export class CreerQuiz {
         bonneReponse: question['bonneReponse'] as number,
       })),
     };
-    this.quizService.addQuiz(quiz);
-    void this.router.navigate(['/professeur/dashboard']);
   }
 }

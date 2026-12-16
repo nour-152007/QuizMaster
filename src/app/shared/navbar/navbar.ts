@@ -16,26 +16,22 @@ export class Navbar {
   readonly i18n = inject(I18nService);
   readonly menuOpen = signal(false);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  readonly darkMode = signal(this.readInitialTheme());
+  readonly sombre = signal(this.isBrowser && this.readInitialTheme());
 
   constructor() {
     effect(() => {
+      const active = this.sombre();
       if (!this.isBrowser) return;
-      const dark = this.darkMode();
-      document.body.classList.toggle('sombre', dark);
-      document.documentElement.classList.toggle('dark-mode', dark);
-      try { localStorage.setItem('quizmaster.theme', dark ? 'dark' : 'light'); } catch { /* Theme preference is optional. */ }
+      document.body.classList.toggle('sombre', active);
+      document.documentElement.classList.toggle('dark-mode', active);
+      try { localStorage.setItem('quizmaster.theme', active ? 'dark' : 'light'); } catch { /* Optional preference. */ }
     });
   }
 
   toggleMenu(): void { this.menuOpen.update((open) => !open); }
   closeMenu(): void { this.menuOpen.set(false); }
-  toggleTheme(): void { this.darkMode.update((dark) => !dark); }
-
-  logout(): void {
-    this.closeMenu();
-    this.auth.logout();
-  }
+  basculer(): void { this.sombre.update((active) => !active); }
+  logout(): void { this.auth.logout(); this.closeMenu(); }
 
   private readInitialTheme(): boolean {
     if (!this.isBrowser) return false;
