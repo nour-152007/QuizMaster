@@ -1,6 +1,6 @@
 export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
 export type ModeEvaluation = 'test' | 'examen';
-export type StatutQuiz = 'brouillon' | 'publie' | 'ferme';
+export type StatutQuiz = 'brouillon' | 'publie' | 'ferme' | 'desactive';
 export type RoleUtilisateur = 'etudiant' | 'professeur';
 export type Texte = string | { fr: string; ar?: string; en?: string };
 
