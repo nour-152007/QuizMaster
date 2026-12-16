@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HistoriqueService } from '../../core/services/historique.service';
+import { I18nService } from '../../core/services/i18n.service';
 import { Resultat } from '../../shared/models/quiz.model';
 
 @Component({
@@ -11,6 +12,7 @@ import { Resultat } from '../../shared/models/quiz.model';
   templateUrl: './historique.html',
 })
 export class Historique {
+  readonly i18n = inject(I18nService);
   private readonly historique = inject(HistoriqueService);
 
   // Toutes les parties enregistrées (la plus récente en premier)
@@ -59,7 +61,7 @@ export class Historique {
   }
 
   effacer(): void {
-    if (confirm('Effacer tout l’historique ?')) {
+    if (confirm(this.i18n.t('historique.confirm_clear'))) {
       this.historique.effacer();
       this.filtre.set('tous');
     }

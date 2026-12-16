@@ -3,7 +3,6 @@ export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
 export type ModeEvaluation = 'test' | 'revision' | 'examen' | 'temps-limite';
 export type StatutQuiz = 'brouillon' | 'publie' | 'ferme';
 export type RoleUtilisateur = 'etudiant' | 'professeur';
-
 export type Texte = string | { fr: string; ar?: string; en?: string };
 
 export interface Question {
@@ -47,8 +46,8 @@ export interface Reponse {
 
 export interface Resultat {
   quizId: number;
-  evaluationId: string;
-  mode: ModeEvaluation;
+  evaluationId?: string;
+  mode?: ModeEvaluation;
   quizTitre: string;
   pseudo?: string;
   score: number;
@@ -59,9 +58,12 @@ export interface Resultat {
   attemptId?: string;
   studentId?: string;
   scoreVisible?: boolean;
+  xpEarned?: number;
 }
 
 export interface EntreeClassement {
+  id: string;
+  apogee?: string;
   quizId: number;
   pseudo: string;
   score: number;

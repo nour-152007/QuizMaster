@@ -131,16 +131,35 @@ export const routes: Routes = [
   // Passage quiz
   {
     path: 'quiz/:id',
-    title: 'Passer un quiz | QuizMaster',
+    canActivate: [signedIn, quizParticipant],
+    title: 'Take a quiz | QuizMaster',
     resolve: {
-      quiz: (route: ActivatedRouteSnapshot) => inject(QuizService)
-        .loadQuizById(Number(route.paramMap.get('id')))
-        .pipe(map((quiz) => {
-          if (!quiz) throw new Error('Quiz introuvable');
-          return quiz;
-        })),
+      quiz: (route: ActivatedRouteSnapshot) => {
+        const quizService = inject(QuizService);
+        const auth = inject(AuthService);
+        const history = inject(HistoriqueService);
+        return quizService.loadQuizById(Number(route.paramMap.get('id'))).pipe(
+          map((quiz) => {
+            if (!quiz) throw new Error('Quiz introuvable');
+            const profile = auth.profile();
+            if (!profile) throw new Error('Connexion requise');
+            if (quiz.ownerId) {
+              const teacherPreview = profile.role === 'teacher' && profile.id === quiz.ownerId;
+              if (!teacherPreview) {
+                const code = route.queryParamMap.get('code')?.trim().toUpperCase();
+                const attemptsReached = Boolean(quiz.nombreTentativesMax && history.nombreTentatives(quiz.id, profile.id) >= quiz.nombreTentativesMax);
+                if (profile.role !== 'student' || !quiz.code || code !== quiz.code.toUpperCase() || quizService.etatAcces(quiz) !== 'disponible' || attemptsReached) {
+                  throw new Error('Accès au quiz indisponible');
+                }
+              }
+            }
+            return quiz;
+          }),
+        );
+      },
     },
     loadComponent: () => import('./features/passage-quiz/passage-quiz').then((m) => m.PassageQuiz),
   },
+
   { path: '**', redirectTo: '' },
 ];

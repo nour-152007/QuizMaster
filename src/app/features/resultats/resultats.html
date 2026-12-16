@@ -1,65 +1,51 @@
-@if (resultat(); as r) {
-  <section class="resultats">
+@if (resultat(); as result) {
+  <section class="resultats" aria-labelledby="result-title">
     <div class="hero {{ niveau() }}">
-      <p class="quiz">{{ r.quizTitre }}</p>
-      @if (r.pseudo) {
-        <p class="joueur">👤 {{ r.pseudo }}</p>
-      }
-
-      <div class="jauge" [style.--taux]="r.tauxReussite">
-        <div class="interieur">
-          <span class="pct">{{ r.tauxReussite }}%</span>
-          <span class="fraction">{{ r.score }}/{{ r.total }}</span>
-        </div>
+      <p class="quiz">{{ result.quizTitre }}</p>
+      @if (result.pseudo) { <p class="joueur">{{ result.pseudo }}</p> }
+      <div class="jauge" [style.--taux]="result.tauxReussite" role="img" [attr.aria-label]="result.tauxReussite + ' percent correct'">
+        <div class="interieur"><span class="pct">{{ result.tauxReussite }}%</span><span class="fraction">{{ result.score }}/{{ result.total }}</span></div>
       </div>
-
-      <h1>{{ message().icone }} {{ message().titre }}</h1>
+      <h1 id="result-title">{{ message().icone }} {{ message().titre }}</h1>
       <p class="sous">{{ message().texte }}</p>
     </div>
 
-    <div class="stats">
-      <div class="stat juste">
-        <span class="valeur">{{ stats().justes }}</span>
-        <span class="libelle">✅ Justes</span>
-      </div>
-      <div class="stat fausse">
-        <span class="valeur">{{ stats().fausses }}</span>
-        <span class="libelle">❌ Fausses</span>
-      </div>
-      <div class="stat sans">
-        <span class="valeur">{{ stats().sansReponse }}</span>
-        <span class="libelle">⏱️ Sans réponse</span>
-      </div>
+    <div class="stats" aria-label="Quiz score breakdown">
+      <div class="stat juste"><span class="valeur">{{ stats().justes }}</span><span class="libelle">Correct</span></div>
+      <div class="stat fausse"><span class="valeur">{{ stats().fausses }}</span><span class="libelle">Incorrect</span></div>
+      <div class="stat sans"><span class="valeur">{{ stats().sansReponse }}</span><span class="libelle">Unanswered</span></div>
     </div>
 
-    <h2>Détail des réponses</h2>
+    <section class="xp-panel" aria-labelledby="xp-title">
+      @if (progress().levelledUp) {
+        <p class="level-up" role="status">Level up! You reached Level {{ progress().level.level }} · {{ progress().level.name }}.</p>
+      }
+      <div class="xp-summary"><span class="level-badge" aria-hidden="true">{{ progress().level.level }}</span><div><h2 id="xp-title">Level {{ progress().level.level }} · {{ progress().level.name }}</h2><p>{{ progress().totalXp }} total XP · +{{ result.xpEarned ?? 0 }} XP this quiz</p></div></div>
+      <div class="xp-track" role="progressbar" aria-label="Progress to next level" [attr.aria-valuenow]="progress().levelProgress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="progress().levelProgress"></span></div>
+      @if (progress().nextLevel; as next) { <p class="xp-next">{{ next.xp - progress().totalXp }} XP to Level {{ next.level }} · {{ next.name }}</p> }
+      @else { <p class="xp-next">You reached the highest level.</p> }
+    </section>
+
+    <h2>Answer review</h2>
     <ol class="details">
-      @for (d of details(); track d.numero) {
-        <li [class.juste]="d.correcte" [class.faux]="!d.correcte">
-          <span class="icone">{{ d.correcte ? '✔' : '✘' }}</span>
-          <div class="contenu">
-            <p class="question">{{ d.numero }}. {{ d.texte }}</p>
-            <p class="reponse">Ta réponse : {{ d.choixJoueur }}</p>
-            @if (!d.correcte) {
-              <p class="bonne">Bonne réponse : {{ d.bonneReponse }}</p>
-            }
-          </div>
+      @for (detail of details(); track detail.numero) {
+        <li [class.juste]="detail.correcte" [class.faux]="!detail.correcte">
+          <span class="icone" aria-hidden="true">{{ detail.correcte ? '✓' : '×' }}</span>
+          <div class="contenu"><p class="question">{{ detail.numero }}. {{ detail.texte }}</p><p class="reponse">Your answer: {{ detail.choixJoueur }}</p>@if (!detail.correcte) { <p class="bonne">Correct answer: {{ detail.bonneReponse }}</p> }</div>
         </li>
       }
     </ol>
 
-    <div class="boutons">
-      <a class="btn principal" [routerLink]="['/quiz', r.quizId]">🔁 Rejouer</a>
-      <a class="btn" routerLink="/classement">🏆 Classement</a>
-      <a class="btn" routerLink="/historique">📜 Historique</a>
-      <a class="btn" routerLink="/catalogue">📚 Retour au catalogue</a>
-    </div>
+    <nav class="boutons" aria-label="Result actions">
+      <a class="btn principal" [routerLink]="['/quiz', result.quizId]">Try again</a>
+      <a class="btn" routerLink="/student">Dashboard</a>
+      <a class="btn" routerLink="/classement">Leaderboard</a>
+      <a class="btn" routerLink="/historique">History</a>
+      <a class="btn" routerLink="/catalogue">Quiz catalogue</a>
+    </nav>
   </section>
 } @else {
-  <section class="resultats vide">
-    <span class="grand">🎯</span>
-    <h1>Aucun résultat à afficher</h1>
-    <p>Joue d’abord un quiz pour voir ton score ici.</p>
-    <a class="btn principal" routerLink="/catalogue">Aller au catalogue</a>
+  <section class="resultats vide" aria-labelledby="empty-title">
+    <h1 id="empty-title">No results to show</h1><p>Complete a quiz to see your score and XP progress here.</p><a class="btn principal" routerLink="/catalogue">Browse quizzes</a>
   </section>
 }

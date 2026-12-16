@@ -46,6 +46,8 @@ h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.2; }
 .feedback--faux { color: $rouge; }
 .feedback p { margin: 0 0 6px; }
 .feedback__explication { color: $secondaire; font-size: .95rem; font-weight: 400; }
+.question__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.exam-saved { margin: 16px 0 0; color: $secondaire; font-size: .92rem; }
 .bouton { min-height: 44px; padding: 10px 18px; color: #fff; background: $accent; border: 1px solid $accent; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
 .bouton:hover { background: #194583; }
 .bouton--secondaire { color: $accent; background: #fff; }

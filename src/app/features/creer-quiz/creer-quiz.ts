@@ -24,7 +24,7 @@ function titreSansEspaces(control: AbstractControl): ValidationErrors | null {
 }
 
 function choixDistincts(control: AbstractControl): ValidationErrors | null {
-  const values = (control.value as string[]).map((value) => value.trim().toLowerCase());
+  const values = (control.value as string[]).map((value) => value.trim().toLocaleLowerCase());
   return new Set(values).size === values.length ? null : { choixDupliques: true };
 }
 
@@ -192,7 +192,6 @@ export class CreerQuiz {
   get questions() { return this.form.controls.questions; }
   get titre() { return this.form.controls.titre; }
   get categorie() { return this.form.controls.categorie; }
-
   choisirModeCode(mode: CodeAccesMode): void {
     this.form.controls.codeAccesMode.setValue(mode);
     if (mode === 'auto') this.form.controls.codeAcces.setValue('');

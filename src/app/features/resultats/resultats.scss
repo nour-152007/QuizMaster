@@ -1,5 +1,4 @@
 .resultats {
-  font-family: "Playfair Display", Georgia, serif;
   max-width: 44rem;
   margin: 1.5rem auto 3rem;
   padding: 0 1rem;
@@ -12,6 +11,22 @@
   }
 }
 
+.xp-panel {
+  padding: 1rem 1.2rem;
+  border: 1px solid #dce3ef;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.xp-summary { display: flex; align-items: center; gap: .8rem; }
+.xp-summary h2 { margin: 0; }
+.xp-summary p, .xp-next { margin: .2rem 0; color: #52627a; }
+.level-badge { display: grid; width: 2.8rem; height: 2.8rem; flex: 0 0 2.8rem; place-items: center; border-radius: 50%; background: #e8efff; color: #2457a7; font-size: 1.2rem; font-weight: 800; }
+.xp-track { height: .7rem; margin: 1rem 0 .4rem; overflow: hidden; border-radius: 99px; background: #e4eaf3; }
+.xp-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2457a7, #67a4f4); }
+.level-up { margin: 0 0 .8rem; padding: .7rem; border: 1px solid #ebca74; border-radius: .7rem; background: #fff6d9; color: #674300; font-weight: 750; }
+.contenu { min-width: 0; }
+
 .hero {
   --couleur: #2e9e5b;
   padding: 1.75rem 1rem;
@@ -23,7 +38,7 @@
 
   &.moyen {
     --couleur: #c98a0a;
-  }       
+  }
 
   &.faible {
     --couleur: #b03a3a;
@@ -256,5 +271,3 @@
     font-size: 2rem;
   }
 }
-
-

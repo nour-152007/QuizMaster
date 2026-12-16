@@ -166,11 +166,24 @@ export class QuizService {
     return [...byId.values()];
   }
 
+  private genererCodeUnique(): string {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const codes = new Set([...this.quizzesState(), ...this.readCreatedQuizzes()].map((quiz) => quiz.code).filter((code): code is string => Boolean(code)));
+    let code = '';
+    do {
+      code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+    } while (codes.has(code));
+    return code;
+  }
+
   private readCreatedQuizzes(): Quiz[] {
     if (!this.isBrowser) return [];
     try {
       const raw = localStorage.getItem(this.storageKey);
-      return raw ? JSON.parse(raw) as Quiz[] : [];
+      const parsed: unknown = JSON.parse(raw ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((item): item is Quiz =>
+        typeof item === 'object' && item !== null && typeof (item as Quiz).id === 'number' && Array.isArray((item as Quiz).questions),
+      ) : [];
     } catch (error) {
       console.error('Could not read saved quizzes:', error);
       return [];
@@ -187,12 +200,4 @@ export class QuizService {
     }
   }
 
-  private genererCodeUnique(): string {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    do {
-      code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
-    } while ([...this.quizzesState(), ...this.readCreatedQuizzes()].some((quiz) => quiz.code === code));
-    return code;
-  }
 }
