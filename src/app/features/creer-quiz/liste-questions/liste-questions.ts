@@ -12,6 +12,7 @@ import { I18nService } from '../../../core/services/i18n.service';
 export class ListeQuestions {
   readonly i18n = inject(I18nService);
   questions = input.required<FormArray<FormGroup>>();
+  questionsEnSuppression = input<ReadonlySet<FormGroup>>(new Set());
   ajouter = output<void>();
   supprimer = output<number>();
 }

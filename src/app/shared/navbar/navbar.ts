@@ -15,12 +15,10 @@ export class Navbar {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly sombre = signal(this.isBrowser && this.readInitialTheme());
-  darkMode = this.sombre();
 
   constructor() {
     effect(() => {
       const actif = this.sombre();
-      this.darkMode = actif;
       if (!this.isBrowser) return;
 
       document.body.classList.toggle('sombre', actif);
@@ -36,10 +34,6 @@ export class Navbar {
 
   basculer(): void {
     this.sombre.update((v) => !v);
-  }
-
-  toggleTheme(): void {
-    this.basculer();
   }
 
   private readInitialTheme(): boolean {

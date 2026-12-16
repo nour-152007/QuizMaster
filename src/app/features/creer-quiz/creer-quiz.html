@@ -1,212 +1,371 @@
-<section class="creer-page">
-  <header class="entete">
-    <div class="entete-badge">
-      <svg class="logo" viewBox="0 0 64 64" width="40" height="40" role="img" [attr.aria-label]="i18n.t('creer.logo_aria')">
-        <rect width="64" height="64" rx="16" fill="#14213d" />
-        <path d="M32 12l5.5 13.5L52 27l-11 9.5L44 51l-12-7.5L20 51l3-14.5L12 27l14.5-1.5z" fill="#55b8ff" />
-      </svg>
-      <span class="sur-titre">{{ i18n.t('creer.sur_titre') }}</span>
+@if (!estConnecte()) {
+  <section class="garde-ecran" aria-labelledby="connexion-requise-titre">
+    <div class="carte garde-carte">
+      <span class="garde-icone" aria-hidden="true">🔐</span>
+      <p class="section-kicker">{{ i18n.translate('creer.sur_titre') }}</p>
+      <h1 id="connexion-requise-titre">{{ i18n.translate('creer.connexion_requise_titre') }}</h1>
+      <p class="garde-message">{{ i18n.translate('creer.connexion_requise_msg') }}</p>
+      <a class="bouton bouton-principal" routerLink="/login" [queryParams]="{ returnUrl: '/creer' }">
+        {{ i18n.translate('creer.se_connecter') }}
+      </a>
     </div>
-    <h1>{{ i18n.t('creer.titre') }}</h1>
-    <p class="sous-titre">{{ i18n.t('creer.sous_titre') }}</p>
-  </header>
-
-  <section class="resume-grid" [attr.aria-label]="i18n.t('creer.resume_aria')">
-    <article class="resume-card">
-      <span class="resume-icon" aria-hidden="true">?</span>
-      <span class="resume-label">{{ i18n.t('creer.resume_questions') }}</span>
-      <strong>{{ questionsCount() }}/5 {{ i18n.t('creer.min_court') }}</strong>
-      <span class="resume-detail">{{ questionsCompletes() }}/{{ questionsCount() }} {{ i18n.t('creer.resume_completes') }}</span>
-    </article>
-
-    <article class="resume-card">
-      <span class="resume-icon" aria-hidden="true">◈</span>
-      <span class="resume-label">{{ i18n.t('creer.resume_mode') }}</span>
-      <strong>{{ modeSelectionne() === 'examen' ? i18n.t('creer.mode_examen') : i18n.t('creer.mode_test') }}</strong>
-      <span class="resume-detail">{{ modeSelectionne() === 'examen' ? i18n.t('creer.mode_examen_detail') : i18n.t('creer.mode_test_detail') }}</span>
-    </article>
-
-    <article class="resume-card">
-      <span class="resume-icon" aria-hidden="true">✓</span>
-      <span class="resume-label">{{ i18n.t('creer.resume_etat') }}</span>
-      <strong>{{ formValide() ? i18n.t('creer.pret_publication') : i18n.t('creer.brouillon') }}</strong>
-      <span class="resume-detail">{{ formValide() ? i18n.t('creer.resume_pret_detail') : i18n.t('creer.resume_brouillon_detail') }}</span>
-    </article>
   </section>
-
-  @if (quizCree(); as quiz) {
-    <section class="confirmation" aria-live="polite" aria-labelledby="code-genere">
-      <p class="confirmation-label">✓ {{ i18n.t('creer.quiz_cree') }}</p>
-      <h2 id="code-genere">{{ i18n.t('creer.code_unique') }}</h2>
-      <div class="code-boite">
-        <p class="code" [attr.aria-label]="i18n.t('creer.code_unique')">{{ quiz.code }}</p>
+} @else if (!estProfesseur()) {
+  <section class="garde-ecran" aria-labelledby="acces-interdit-titre" role="alert">
+    <div class="carte garde-carte garde-interdit">
+      <span class="garde-icone interdit" aria-hidden="true">⛔</span>
+      <p class="section-kicker">{{ i18n.translate('creer.acces_restreint') }}</p>
+      <h1 id="acces-interdit-titre">{{ i18n.translate('creer.acces_refuse_titre') }}</h1>
+      <p class="garde-message">
+        Espace réservé aux enseignants. Vous n'avez pas l'autorisation d'accéder à cette page.
+      </p>
+      <div class="actions-garde">
+        <a class="bouton bouton-principal" routerLink="/etudiant/dashboard">{{ i18n.translate('creer.retour_dashboard') }}</a>
+        <a class="bouton bouton-secondaire" routerLink="/catalogue">{{ i18n.translate('creer.aller_catalogue') }}</a>
       </div>
-      <p class="confirmation-detail">{{ i18n.t('creer.code_a_conserver') }}</p>
-      <div class="actions-confirmation">
-        <button
-          type="button"
-          class="bouton bouton-principal"
-          [class.bouton-copie]="codeCopie()"
-          (click)="copierCode()">
-          {{ codeCopie() ? '✓ ' + i18n.t('creer.code_copie') : i18n.t('creer.copier_code') }}
-        </button>
-        <button type="button" class="bouton bouton-secondaire" (click)="allerAuCatalogue()">{{ i18n.t('creer.aller_catalogue') }}</button>
-        <button type="button" class="bouton bouton-secondaire" (click)="creerUnAutreQuiz()">{{ i18n.t('creer.autre_quiz') }}</button>
+    </div>
+  </section>
+} @else if (afficherAccueil()) {
+  <section class="bienvenue-ecran" aria-live="polite" aria-labelledby="bienvenue-titre">
+    <div class="bienvenue-carte">
+      <div class="bienvenue-logo" aria-hidden="true">
+        <span class="halo"></span>
+        <svg viewBox="0 0 64 64" width="68" height="68">
+          <rect width="64" height="64" rx="18" fill="url(#qmWelcome)" />
+          <path d="M32 13l5.5 13 14 1.5-10.5 9.5 3 14-12-7.5-12 7.5 3-14-10.5-9.5 14-1.5z" fill="#ffffff" />
+          <defs>
+            <linearGradient id="qmWelcome" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#14213d" />
+              <stop offset="60%" stop-color="#2457a7" />
+              <stop offset="100%" stop-color="#06c9e9" />
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
-    </section>
-  }
-
-  <form [formGroup]="form" (ngSubmit)="enregistrer()">
-    <section class="carte carte-meta">
-      <div class="section-intro">
-        <div>
-          <p class="section-kicker">{{ i18n.t('creer.etape_details') }}</p>
-          <h2>{{ i18n.t('creer.informations_quiz') }}</h2>
-        </div>
-        <span class="statut-badge" [class.pret]="formValide()">
-          {{ formValide() ? i18n.t('creer.pret_publication') : i18n.t('creer.brouillon') }}
-        </span>
+      <p class="bienvenue-marque">QuizMaster · {{ i18n.translate('creer.sur_titre') }}</p>
+      <h1 id="bienvenue-titre">Bienvenue, {{ prenomProfesseur() }} !</h1>
+      <p class="bienvenue-sous-titre">Ravi de vous retrouver dans votre espace professeur.</p>
+      <div class="bienvenue-barre" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+} @else {
+  <section class="creer-page">
+    <header class="entete">
+      <div class="entete-badge">
+        <svg class="logo" viewBox="0 0 64 64" width="38" height="38" role="img" [attr.aria-label]="i18n.translate('creer.logo_aria')">
+          <rect width="64" height="64" rx="16" fill="#14213d" />
+          <path d="M32 12l5.5 13.5L52 27l-11 9.5L44 51l-12-7.5L20 51l3-14.5L12 27l14.5-1.5z" fill="#55b8ff" />
+        </svg>
+        <span class="sur-titre">{{ i18n.translate('creer.sur_titre') }}</span>
       </div>
+      <h1>{{ i18n.translate('creer.titre') }}</h1>
+      <p class="sous-titre">{{ i18n.translate('creer.sous_titre') }}</p>
+      <p class="note-requis"><span class="requis" aria-hidden="true">*</span> {{ i18n.translate('creer.champs_obligatoires') }}</p>
+    </header>
 
-      <label for="titre">{{ i18n.t('creer.titre_quiz') }}</label>
-      <input id="titre" formControlName="titre" [placeholder]="i18n.t('creer.titre_placeholder')">
-      @if (titre.touched && titre.invalid) {
-        <p class="erreur">
-          @if (titre.hasError('required')) {
-            {{ i18n.t('creer.err_titre_requis') }}
-          } @else {
-            {{ i18n.t('creer.err_titre_espaces') }}
-          }
-        </p>
-      }
+    <section class="resume-grid" [attr.aria-label]="i18n.translate('creer.resume_aria')">
+      <article class="resume-card">
+        <span class="resume-icon" aria-hidden="true">?</span>
+        <span class="resume-label">{{ i18n.translate('creer.resume_questions') }}</span>
+        <strong>{{ questionsCount() }}/5 {{ i18n.translate('creer.min_court') }}</strong>
+        <span class="resume-detail">{{ questionsCompletes() }}/{{ questionsCount() }} {{ i18n.translate('creer.resume_completes') }}</span>
+      </article>
 
-      <div class="ligne">
-        <div class="champ">
-          <label for="categorie">{{ i18n.t('creer.categorie') }}</label>
-          <select id="categorie" formControlName="categorie">
-            <option value="" disabled>{{ i18n.t('creer.choisir_categorie') }}</option>
-            @for (c of categories; track c.cle) {
-              <option [value]="c.valeur">{{ i18n.t(c.cle) }}</option>
-            }
-          </select>
-          @if (categorie.touched && categorie.invalid) {
-            <p class="erreur">{{ i18n.t('creer.err_categorie') }}</p>
-          }
-        </div>
+      <article class="resume-card">
+        <span class="resume-icon" aria-hidden="true">◈</span>
+        <span class="resume-label">{{ i18n.translate('creer.resume_mode') }}</span>
+        <strong>{{ modeSelectionneLabel() }}</strong>
+        <span class="resume-detail">{{ modeExamen() ? i18n.translate('creer.mode_examen_detail') : i18n.translate('creer.mode_test_detail') }}</span>
+      </article>
 
-        <div class="champ">
-          <label for="difficulte">{{ i18n.t('creer.difficulte') }}</label>
-          <select id="difficulte" formControlName="difficulte">
-            @for (d of difficultes; track d.cle) {
-              <option [value]="d.valeur">{{ i18n.t(d.cle) }}</option>
-            }
-          </select>
-        </div>
-
-        <fieldset class="mode">
-          <legend>{{ i18n.t('creer.mode') }}</legend>
-          <div class="mode-options">
-            <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'test'">
-              <input type="radio" formControlName="mode" value="test">
-              <span class="mode-card-icon" aria-hidden="true">✓</span>
-              <span class="mode-card-copy">
-                <strong>{{ i18n.t('creer.mode_test') }}</strong>
-                <small>{{ i18n.t('creer.mode_test_detail') }}</small>
-              </span>
-              <span class="mode-card-check" aria-hidden="true">✓</span>
-            </label>
-
-            <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'examen'">
-              <input type="radio" formControlName="mode" value="examen">
-              <span class="mode-card-icon" aria-hidden="true">★</span>
-              <span class="mode-card-copy">
-                <strong>{{ i18n.t('creer.mode_examen') }}</strong>
-                <small>{{ i18n.t('creer.mode_examen_detail') }}</small>
-              </span>
-              <span class="mode-card-check" aria-hidden="true">✓</span>
-            </label>
-          </div>
-        </fieldset>
-      </div>
+      <article class="resume-card">
+        <span class="resume-icon" aria-hidden="true">✓</span>
+        <span class="resume-label">{{ i18n.translate('creer.resume_etat') }}</span>
+        <strong>{{ formValide() ? i18n.translate('creer.pret_publication') : i18n.translate('creer.brouillon') }}</strong>
+        <span class="resume-detail">{{ formValide() ? i18n.translate('creer.resume_pret_detail') : i18n.translate('creer.resume_brouillon_detail') }}</span>
+      </article>
     </section>
 
-    <section class="carte questions-section">
-      <div class="questions-heading">
-        <div>
-          <p class="section-kicker">{{ i18n.t('creer.etape_questions') }}</p>
-          <h2>{{ i18n.t('creer.questions_titre') }}</h2>
+    @if (quizCree(); as quiz) {
+      <section class="confirmation" aria-live="polite" aria-labelledby="code-genere">
+        <p class="confirmation-label">✓ {{ i18n.translate('creer.quiz_cree') }}</p>
+        <h2 id="code-genere">{{ i18n.translate('creer.code_unique') }}</h2>
+        <div class="code-boite">
+          <p class="code" [attr.aria-label]="i18n.translate('creer.code_unique')">{{ quiz.code }}</p>
         </div>
-        <div class="compteur" aria-live="polite">
-          <strong>{{ questionsCount() }}</strong>
-          <span>{{ i18n.t('creer.questions_compteur') }}</span>
+        <p class="confirmation-detail">{{ i18n.translate('creer.code_a_conserver') }}</p>
+        <p class="confirmation-share">{{ i18n.translate('creer.code_partager') }}</p>
+        <div class="actions-confirmation">
+          <button
+            type="button"
+            class="bouton bouton-principal"
+            [class.bouton-copie]="codeCopie()"
+            (click)="copierCode()">
+            {{ codeCopie() ? '✓ ' + i18n.translate('creer.code_copie') : i18n.translate('creer.copier_code') }}
+          </button>
+          <button type="button" class="bouton bouton-secondaire" (click)="allerAuTableauDeBord()">{{ i18n.translate('creer.retour_dashboard') }}</button>
+          <button type="button" class="bouton bouton-secondaire" (click)="allerAuCatalogue()">{{ i18n.translate('creer.aller_catalogue') }}</button>
+          <button type="button" class="bouton bouton-secondaire" (click)="creerUnAutreQuiz()">{{ i18n.translate('creer.autre_quiz') }}</button>
         </div>
-      </div>
-
-      <div
-        class="progression"
-        role="progressbar"
-        [attr.aria-valuenow]="progressionQuestions()"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-label]="i18n.t('creer.progression')">
-        <span [style.width.%]="progressionQuestions()"></span>
-      </div>
-      <p class="progression-legende">{{ i18n.t('creer.minimum_questions') }}</p>
-
-      <app-liste-questions
-        [questions]="questions"
-        (ajouter)="ajouterQuestion()"
-        (supprimer)="supprimerQuestion($event)" />
-    </section>
-
-    @if (questions.hasError('minQuestions')) {
-      <p class="erreur erreur-globale">{{ i18n.t('creer.err_min_questions') }}</p>
-    }
-
-    @if (apercuActif()) {
-      <section class="carte apercu" aria-live="polite">
-        <div class="apercu-entete">
-          <div>
-            <p class="section-kicker">{{ i18n.t('creer.apercu') }}</p>
-            <h2>{{ form.controls.titre.value || i18n.t('creer.titre_placeholder') }}</h2>
-            <p class="apercu-meta">
-              {{ form.controls.categorie.value || i18n.t('creer.choisir_categorie') }}
-              · {{ form.controls.difficulte.value }}
-              · {{ questionsCount() }} {{ i18n.t('creer.questions_compteur') }}
-            </p>
-          </div>
-          <span class="mode-pill">
-            {{ modeSelectionne() === 'examen' ? i18n.t('creer.mode_examen') : i18n.t('creer.mode_test') }}
-          </span>
-        </div>
-
-        <p class="apercu-sous-titre">{{ i18n.t('creer.apercu_questions') }}</p>
-        <ol class="apercu-liste">
-          @for (item of questionsApercu(); track item.numero) {
-            <li class="apercu-item">
-              <span class="apercu-num">{{ item.numero }}</span>
-              <span class="apercu-texte">{{ item.enonce || i18n.t('creer.enonce') }}</span>
-              @if (item.bonneReponse !== null) {
-                <span class="apercu-badge ok">
-                  ✓ {{ item.bonneReponseTexte || (i18n.t('creer.choix') + ' ' + (item.bonneReponse + 1)) }}
-                </span>
-              } @else {
-                <span class="apercu-badge">{{ i18n.t('creer.aucune_reponse') }}</span>
-              }
-            </li>
-          }
-        </ol>
       </section>
     }
 
-    <div class="actions-principales">
-      <button type="button" class="bouton bouton-secondaire" (click)="afficherApercu()">
-        {{ apercuActif() ? i18n.t('creer.fermer_apercu') : i18n.t('creer.apercu') }}
-      </button>
-      <button type="button" class="bouton bouton-secondaire" (click)="enregistrerBrouillon()">
-        {{ brouillonEnregistre() ? i18n.t('creer.brouillon_enregistre') : i18n.t('creer.enregistrer_brouillon') }}
-      </button>
-      <button type="submit" class="bouton bouton-principal">{{ i18n.t('creer.publier') }}</button>
-    </div>
-  </form>
-</section>
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <section class="carte">
+        <div class="section-intro">
+          <div>
+            <p class="section-kicker">{{ i18n.translate('creer.etape_details') }}</p>
+            <h2>{{ i18n.translate('creer.informations_quiz') }}</h2>
+          </div>
+          <span class="statut-badge" [class.pret]="formValide()">
+            {{ formValide() ? i18n.translate('creer.pret_publication') : i18n.translate('creer.brouillon') }}
+          </span>
+        </div>
+
+        <label for="titre">
+          {{ i18n.translate('creer.titre_quiz') }} <span class="requis" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="titre"
+          formControlName="titre"
+          required
+          [attr.aria-invalid]="titre.touched && titre.invalid"
+          [placeholder]="i18n.translate('creer.titre_placeholder')">
+        @if (titre.touched && titre.invalid) {
+          <p class="erreur" role="alert">
+            {{ i18n.translate(titre.hasError('required') ? 'creer.err_titre_requis' : 'creer.err_titre_espaces') }}
+          </p>
+        }
+
+        <div class="ligne">
+          <div class="champ">
+            <label for="categorie">
+              {{ i18n.translate('creer.categorie') }} <span class="requis" aria-hidden="true">*</span>
+            </label>
+            <select id="categorie" formControlName="categorie" required [attr.aria-invalid]="categorie.touched && categorie.invalid">
+              <option value="" disabled>{{ i18n.translate('creer.choisir_categorie') }}</option>
+              @for (c of categories; track c.cle) {
+                <option [value]="c.valeur">{{ i18n.translate(c.cle) }}</option>
+              }
+            </select>
+            @if (categorie.touched && categorie.invalid) {
+              <p class="erreur" role="alert">{{ i18n.translate('creer.err_categorie') }}</p>
+            }
+          </div>
+
+          <div class="champ">
+            <label for="difficulte">
+              {{ i18n.translate('creer.difficulte') }} <span class="requis" aria-hidden="true">*</span>
+            </label>
+            <select id="difficulte" formControlName="difficulte" required>
+              @for (d of difficultes; track d.cle) {
+                <option [value]="d.valeur">{{ i18n.translate(d.cle) }}</option>
+              }
+            </select>
+          </div>
+
+          <fieldset class="mode">
+            <legend>{{ i18n.translate('creer.mode') }} <span class="requis" aria-hidden="true">*</span></legend>
+            <div class="mode-options">
+              <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'test'">
+                <input type="radio" formControlName="mode" value="test">
+                <span class="mode-card-icon" aria-hidden="true">✓</span>
+                <span class="mode-card-copy">
+                  <strong>{{ i18n.translate('creer.mode_test') }}</strong>
+                  <small>{{ i18n.translate('creer.mode_test_detail') }}</small>
+                </span>
+                <span class="mode-card-check" aria-hidden="true">✓</span>
+              </label>
+
+              <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'examen'">
+                <input type="radio" formControlName="mode" value="examen">
+                <span class="mode-card-icon" aria-hidden="true">★</span>
+                <span class="mode-card-copy">
+                  <strong>{{ i18n.translate('creer.mode_examen') }}</strong>
+                  <small>{{ i18n.translate('creer.mode_examen_detail') }}</small>
+                </span>
+                <span class="mode-card-check" aria-hidden="true">✓</span>
+              </label>
+              <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'revision'">
+                <input type="radio" formControlName="mode" value="revision">
+                <span class="mode-card-icon" aria-hidden="true">3</span>
+                <span class="mode-card-copy">
+                  <strong>{{ i18n.translate('creer.mode_revision') }}</strong>
+                  <small>{{ i18n.translate('creer.mode_revision_detail') }}</small>
+                </span>
+                <span class="mode-card-check" aria-hidden="true">✓</span>
+              </label>
+              <label class="mode-card" [class.selectionnee]="modeSelectionne() === 'temps-limite'">
+                <input type="radio" formControlName="mode" value="temps-limite">
+                <span class="mode-card-icon" aria-hidden="true">4</span>
+                <span class="mode-card-copy">
+                  <strong>{{ i18n.translate('creer.mode_temps_limite') }}</strong>
+                  <small>{{ i18n.translate('creer.mode_temps_limite_detail') }}</small>
+                </span>
+                <span class="mode-card-check" aria-hidden="true">✓</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <label for="description">{{ i18n.translate('creer.description_optionnelle') }}</label>
+        <textarea id="description" formControlName="description" rows="3" maxlength="500"></textarea>
+
+        <fieldset class="access-settings">
+          <legend>{{ i18n.translate('creer.code_acces_titre') }}</legend>
+          <p class="access-help">{{ i18n.translate('creer.code_acces_description') }}</p>
+          <div class="access-options">
+            <label class="access-card" [class.selectionnee]="!codeAccesPersonnalise()">
+              <input type="radio" name="code-acces-mode" [checked]="!codeAccesPersonnalise()" (change)="choisirModeCode('auto')">
+              <span class="mode-card-icon" aria-hidden="true">✦</span>
+              <span class="mode-card-copy"><strong>{{ i18n.translate('creer.code_auto') }}</strong><small>{{ i18n.translate('creer.code_auto_detail') }}</small></span>
+            </label>
+            <label class="access-card" [class.selectionnee]="codeAccesPersonnalise()">
+              <input type="radio" name="code-acces-mode" [checked]="codeAccesPersonnalise()" (change)="choisirModeCode('personnalise')">
+              <span class="mode-card-icon" aria-hidden="true">⌘</span>
+              <span class="mode-card-copy"><strong>{{ i18n.translate('creer.code_personnalise') }}</strong><small>{{ i18n.translate('creer.code_personnalise_detail') }}</small></span>
+            </label>
+          </div>
+          @if (codeAccesPersonnalise()) {
+            <div class="custom-code-row">
+              <div class="custom-code-field">
+                <label for="code-acces">{{ i18n.translate('creer.code_personnalise_label') }} <span class="requis" aria-hidden="true">*</span></label>
+                <input id="code-acces" formControlName="codeAcces" maxlength="6" autocomplete="off" autocapitalize="characters" [placeholder]="i18n.translate('creer.code_placeholder')" [attr.aria-invalid]="form.controls.codeAcces.touched && !codeAccesValide()">
+                @if (form.controls.codeAcces.touched && !codeAccesValide()) {
+                  <p class="erreur" role="alert">{{ i18n.translate(form.controls.codeAcces.hasError('pattern') ? 'creer.code_format_erreur' : 'creer.code_deja_utilise') }}</p>
+                }
+              </div>
+              <button type="button" class="bouton bouton-secondaire code-generate" (click)="genererCodeAcces()">{{ i18n.translate('creer.generer_code') }}</button>
+            </div>
+          }
+        </fieldset>
+
+        @if (modeExamen()) {
+          <fieldset class="exam-settings">
+            <legend>{{ i18n.translate('creer.parametres_examen') }}</legend>
+            <div class="ligne">
+              <div>
+                <label for="duration">{{ i18n.translate('creer.duree_minutes') }}</label>
+                <input id="duration" type="number" formControlName="dureeMinutes" min="1" max="300" [placeholder]="i18n.translate('creer.sans_limite')">
+                @if (form.controls.dureeMinutes.touched && form.controls.dureeMinutes.invalid) {
+                  <p class="erreur" role="alert">{{ i18n.translate('creer.err_duree') }}</p>
+                }
+              </div>
+              <div>
+                <label for="attempt-limit">{{ i18n.translate('creer.tentatives_max') }}</label>
+                <input id="attempt-limit" type="number" formControlName="nombreTentativesMax" min="1" max="20" [placeholder]="i18n.translate('creer.illimite')">
+                @if (form.controls.nombreTentativesMax.touched && form.controls.nombreTentativesMax.invalid) {
+                  <p class="erreur" role="alert">{{ i18n.translate('creer.err_tentatives') }}</p>
+                }
+              </div>
+              <div>
+                <label for="opens-at">{{ i18n.translate('creer.date_ouverture') }}</label>
+                <input id="opens-at" type="datetime-local" formControlName="dateOuverture">
+              </div>
+              <div>
+                <label for="closes-at">{{ i18n.translate('creer.date_fermeture') }}</label>
+                <input id="closes-at" type="datetime-local" formControlName="dateFermeture">
+              </div>
+            </div>
+            @if (datesInvalides()) {
+              <p class="erreur" role="alert">{{ i18n.translate('creer.err_dates') }}</p>
+            }
+            <label class="toggle"><input type="checkbox" formControlName="afficherScoreImmediatement"><span>{{ i18n.translate('creer.afficher_score') }}</span></label>
+            <label class="toggle"><input type="checkbox" formControlName="afficherCorrectionsApres"><span>{{ i18n.translate('creer.afficher_corrections') }}</span></label>
+          </fieldset>
+        }
+      </section>
+
+      <section class="carte">
+        <div class="questions-heading">
+          <div>
+            <p class="section-kicker">{{ i18n.translate('creer.etape_questions') }}</p>
+            <h2>{{ i18n.translate('creer.questions_titre') }}</h2>
+          </div>
+          <div class="compteur" aria-live="polite">
+            <strong>{{ questionsCompletes() }}/{{ questionsCount() }}</strong>
+            <span>{{ i18n.translate('creer.resume_completes') }}</span>
+          </div>
+        </div>
+
+        <div
+          class="progression"
+          role="progressbar"
+          [attr.aria-valuenow]="progressionQuestions()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="i18n.translate('creer.progression')">
+          <span [style.width.%]="progressionQuestions()"></span>
+        </div>
+        <p class="progression-legende">{{ i18n.translate('creer.minimum_questions') }}</p>
+
+        <app-liste-questions
+          [questions]="questions"
+          [questionsEnSuppression]="questionsEnSuppression()"
+          (ajouter)="ajouterQuestion()"
+          (supprimer)="demanderSuppression($event)" />
+      </section>
+
+      @if (questions.hasError('minQuestions')) {
+        <p class="erreur erreur-globale" role="alert">{{ i18n.translate('creer.err_min_questions') }}</p>
+      }
+
+      @if (tentativePublicationInvalide() && (form.invalid || datesInvalides())) {
+        <p class="banniere-erreur" role="alert">{{ i18n.translate('creer.err_publication_incomplete') }}</p>
+      }
+
+      @if (brouillonEnregistre()) {
+        <p class="banniere-succes" role="status">✓ {{ i18n.translate('creer.brouillon_enregistre') }}</p>
+      }
+
+      @if (apercuActif()) {
+        <section class="carte apercu" aria-live="polite">
+          <div class="apercu-entete">
+            <div>
+              <p class="section-kicker">{{ i18n.translate('creer.apercu') }}</p>
+              <h2>{{ form.controls.titre.value || i18n.translate('creer.titre_placeholder') }}</h2>
+              <p class="apercu-meta">
+                {{ form.controls.categorie.value || i18n.translate('creer.choisir_categorie') }}
+                · {{ form.controls.difficulte.value }}
+                · {{ questionsCount() }} {{ i18n.translate('creer.questions_compteur') }}
+              </p>
+            </div>
+            <span class="mode-pill">
+              {{ modeExamen() ? i18n.translate('creer.mode_examen') : i18n.translate('creer.mode_test') }}
+            </span>
+          </div>
+
+          <p class="apercu-sous-titre">{{ i18n.translate('creer.apercu_questions') }}</p>
+          <ol class="apercu-liste">
+            @for (item of questionsApercu(); track item.numero) {
+              <li class="apercu-item">
+                <span class="apercu-num">{{ item.numero }}</span>
+                <span class="apercu-texte">{{ item.enonce || i18n.translate('creer.enonce') }}</span>
+                @if (item.bonneReponse !== null) {
+                  <span class="apercu-badge ok">
+                    ✓ {{ item.bonneReponseTexte || (i18n.translate('creer.choix') + ' ' + (item.bonneReponse + 1)) }}
+                  </span>
+                } @else {
+                  <span class="apercu-badge">{{ i18n.translate('creer.aucune_reponse') }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      <div class="actions-principales">
+        <button type="button" class="bouton bouton-secondaire" (click)="afficherApercu()">
+          {{ apercuActif() ? i18n.translate('creer.fermer_apercu') : i18n.translate('creer.apercu') }}
+        </button>
+        <button type="button" class="bouton bouton-secondaire" (click)="enregistrerBrouillon()">
+          {{ brouillonEnregistre() ? '✓ ' + i18n.translate('creer.brouillon_enregistre') : i18n.translate('creer.enregistrer_brouillon') }}
+        </button>
+        <button type="submit" class="bouton bouton-principal" [disabled]="!formValide()" [attr.aria-describedby]="!formValide() ? 'publication-aide' : null">{{ i18n.translate('creer.publier') }}</button>
+      </div>
+      @if (!formValide()) {
+        <p id="publication-aide" class="aide-publication">{{ i18n.translate('creer.err_publication_incomplete') }}</p>
+      }
+    </form>
+  </section>
+}

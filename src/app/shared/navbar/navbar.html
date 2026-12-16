@@ -14,12 +14,13 @@
   <nav [attr.aria-label]="i18n.translate('navbar.navigation')">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.translate('navbar.home') }}</a>
     <a routerLink="/catalogue" routerLinkActive="active">{{ i18n.translate('navbar.catalogue') }}</a>
+    <a routerLink="/rejoindre" routerLinkActive="active">{{ i18n.translate('navbar.join') }}</a>
     <a routerLink="/creer" routerLinkActive="active">{{ i18n.translate('navbar.create') }}</a>
     <a routerLink="/historique" routerLinkActive="active">{{ i18n.translate('navbar.history') }}</a>
     <a routerLink="/classement" routerLinkActive="active">{{ i18n.translate('navbar.leaderboard') }}</a>
   </nav>
-  <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-pressed]="darkMode" [attr.aria-label]="darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'">
-    {{ darkMode ? '☀️' : '🌙' }}
+  <button class="theme-toggle" type="button" (click)="basculer()" [attr.aria-pressed]="sombre()" [attr.aria-label]="sombre() ? 'Activer le mode clair' : 'Activer le mode sombre'">
+    {{ sombre() ? '☀️' : '🌙' }}
   </button>
   <app-langue-selector />
 </header>

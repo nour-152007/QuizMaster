@@ -1,5 +1,7 @@
 export type Difficulte = 'Facile' | 'Moyen' | 'Difficile';
-export type ModeEvaluation = 'test' | 'examen';
+/** Modes proposés dans l'espace professeur. Les anciens quiz utilisent encore `test` et `examen`. */
+export type ModeEvaluation = 'test' | 'revision' | 'examen' | 'temps-limite';
+export type StatutQuiz = 'brouillon' | 'publie' | 'ferme';
 export type RoleUtilisateur = 'etudiant' | 'professeur';
 
 export type Texte = string | { fr: string; ar?: string; en?: string };
@@ -19,6 +21,22 @@ export interface Quiz {
   difficulte: Difficulte;
   questions: Question[];
   passage?: Texte;
+  mode?: ModeEvaluation;
+  description?: Texte;
+  dureeMinutes?: number | null;
+  durationMinutes?: number | null;
+  nombreTentativesMax?: number | null;
+  dateOuverture?: string | null;
+  dateFermeture?: string | null;
+  afficherScoreImmediatement?: boolean;
+  afficherCorrectionsApres?: boolean;
+  afficherCorrections?: boolean;
+  showCorrectionsAfterSubmit?: boolean;
+  ownerId?: string;
+  code?: string;
+  statut?: StatutQuiz;
+  published?: boolean;
+  createdAt?: string;
 }
 
 export interface Reponse {
@@ -38,6 +56,9 @@ export interface Resultat {
   tauxReussite: number;
   reponses: Reponse[];
   date: string;
+  attemptId?: string;
+  studentId?: string;
+  scoreVisible?: boolean;
 }
 
 export interface EntreeClassement {

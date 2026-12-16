@@ -12,6 +12,7 @@ export class FormulaireQuestion {
   readonly i18n = inject(I18nService);
   question = input.required<FormGroup>();
   numero = input.required<number>();
+  enSuppression = input(false);
   supprimer = output<void>();
 
   get choix() {

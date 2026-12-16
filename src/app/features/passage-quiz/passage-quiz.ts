@@ -3,21 +3,25 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TimerService } from '../../core/services/timer.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Quiz, Reponse, Resultat, Texte } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
 const TEMPS_PAR_QUESTION = 20;
 const DELAI_APRES_EXPIRATION = 1500;
 
-type QuestionDePassage = Omit<Quiz['questions'][number], 'texte' | 'choix' | 'explication'> & {
-  texte: string;
-  choix: string[];
-  explication?: string;
-};
-
-type QuizDePassage = Omit<Quiz, 'questions' | 'titre' | 'passage'> & {
+type QuestionDePassage = Omit<Quiz['questions'][number], 'texte' | 'choix' | 'explication'> & { texte: string; choix: string[]; explication?: string };
+type QuizDePassage = Omit<Quiz, 'questions' | 'titre' | 'passage' | 'categorie'> & {
   titre: string;
+  categorie: string;
   passage?: string;
+  mode?: 'test' | 'revision' | 'examen' | 'temps-limite';
+  durationMinutes?: number;
+  dureeMinutes?: number | null;
+  showCorrectionsAfterSubmit?: boolean;
+  afficherCorrections?: boolean;
+  afficherCorrectionsApres?: boolean;
+  afficherScoreImmediatement?: boolean;
   questions: QuestionDePassage[];
 };
 
@@ -34,6 +38,7 @@ export class PassageQuiz implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly quizService = inject(QuizService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthService);
   readonly i18n = inject(I18nService);
 
   readonly quizEntree = input<Quiz>(QUIZ_EXEMPLE as Quiz);
@@ -43,7 +48,7 @@ export class PassageQuiz implements OnInit {
     const quiz = this.quizBrut();
     return {
       id: quiz.id,
-      categorie: quiz.categorie,
+      categorie: this.traduire(quiz.categorie),
       difficulte: quiz.difficulte,
       titre: this.traduire(quiz.titre),
       passage: quiz.passage ? this.traduire(quiz.passage) : undefined,
@@ -78,12 +83,16 @@ export class PassageQuiz implements OnInit {
   readonly aRepondu = signal(false);
   readonly reponses = signal<Reponse[]>([]);
   readonly termine = signal(false);
-  readonly modeExamen = signal(false);
   readonly pseudoSaisie = signal('');
   readonly pseudo = signal('');
   readonly pseudoInvalide = signal(false);
   readonly quizCommence = signal(false);
-  private readonly evaluationId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`;
+  private attemptId: string = crypto.randomUUID();
+  readonly modeExamen = computed(() => this.quiz().mode === 'examen' || this.quiz().mode === 'temps-limite');
+  readonly peutAfficherCorrections = computed(() => !this.modeExamen() || this.quiz().afficherCorrectionsApres !== false && this.quiz().showCorrectionsAfterSubmit !== false && this.quiz().afficherCorrections !== false);
+  readonly peutAfficherScore = computed(() => !this.modeExamen() || this.quiz().afficherScoreImmediatement !== false);
+  readonly dureeExamenSecondes = computed(() => Math.max(1, (this.quiz().durationMinutes ?? this.quiz().dureeMinutes ?? 60) * 60));
+
   readonly questionCourante = computed(() => this.quiz().questions[this.indexCourant()]);
   readonly total = computed(() => this.quiz().questions.length);
   readonly score = computed(() => this.reponses().filter((reponse) => reponse.correcte).length);
@@ -101,7 +110,6 @@ export class PassageQuiz implements OnInit {
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.modeExamen.set(this.route.snapshot.queryParamMap.get('mode') === 'examen');
     if (!id) { if (!this.total()) this.termine.set(true); return; }
     this.quizService.loadQuizById(id).subscribe((quiz) => {
       if (!quiz) { void this.router.navigate(['/catalogue']); return; }
@@ -158,10 +166,19 @@ export class PassageQuiz implements OnInit {
 
   voirResultats(): void {
     const resultat: Resultat = {
-      quizId: this.quiz().id, evaluationId: this.evaluationId,
-      mode: this.modeExamen() ? 'examen' : 'test', quizTitre: this.quiz().titre,
-      pseudo: this.pseudo(), score: this.score(), total: this.total(),
-      tauxReussite: this.tauxReussite(), reponses: this.reponses(), date: new Date().toISOString(),
+      quizId: this.quiz().id,
+      evaluationId: this.attemptId,
+      quizTitre: this.quiz().titre,
+      pseudo: this.pseudo(),
+      score: this.score(),
+      total: this.total(),
+      tauxReussite: this.tauxReussite(),
+      reponses: this.reponses(),
+      date: new Date().toISOString(),
+      attemptId: this.attemptId,
+      studentId: this.auth.profile()?.id,
+      mode: this.quiz().mode ?? 'test',
+      scoreVisible: this.peutAfficherScore(),
     };
     void this.router.navigate(['/resultats'], { state: { resultat } });
   }
