@@ -19,21 +19,18 @@ export interface Quiz {
   difficulte: Difficulte;
   questions: Question[];
   passage?: Texte;
-  mode?: ModeEvaluation;
-  description?: Texte;
-  dureeMinutes?: number | null;
-  durationMinutes?: number | null;
-  nombreTentativesMax?: number | null;
-  dateOuverture?: string | null;
-  dateFermeture?: string | null;
-  afficherScoreImmediatement?: boolean;
-  afficherCorrectionsApres?: boolean;
-  afficherCorrections?: boolean;
-  showCorrectionsAfterSubmit?: boolean;
   ownerId?: string;
+  published?: boolean;
+  mode?: ModeEvaluation;
   code?: string;
   statut?: StatutQuiz;
-  published?: boolean;
+  dureeMinutes?: number | null;
+  dateOuverture?: string | null;
+  dateFermeture?: string | null;
+  nombreTentativesMax?: number | null;
+  afficherScoreImmediatement?: boolean;
+  afficherCorrectionsApres?: boolean;
+  description?: string;
   createdAt?: string;
 }
 
@@ -46,7 +43,6 @@ export interface Reponse {
 export interface Resultat {
   quizId: number;
   evaluationId?: string;
-  mode?: ModeEvaluation;
   quizTitre: string;
   pseudo?: string;
   score: number;
@@ -55,9 +51,10 @@ export interface Resultat {
   reponses: Reponse[];
   date: string;
   attemptId?: string;
-  studentId?: string;
-  scoreVisible?: boolean;
   xpEarned?: number;
+  studentId?: string;
+  mode?: ModeEvaluation;
+  scoreVisible?: boolean;
 }
 
 export interface EntreeClassement {

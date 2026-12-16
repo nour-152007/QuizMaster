@@ -1,10 +1,10 @@
-import { ActivatedRouteSnapshot, CanActivateFn, Router, Routes } from '@angular/router';
+
+import { ActivatedRouteSnapshot, Routes, CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { map } from 'rxjs';
 import { QuizService } from './core/services/quiz.service';
 import { AuthService } from './core/services/auth.service';
 import { HistoriqueService } from './core/services/historique.service';
-import { professeurGuard } from './core/guards/professeur.guard';
 
 const signedIn: CanActivateFn = (_route, state) =>
   inject(AuthService).authenticated() ||
@@ -46,35 +46,35 @@ export const routes: Routes = [
     path: 'student',
     title: 'Student dashboard | QuizMaster',
     canActivate: [roleGuard('student')],
-    loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil),
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'teacher',
     title: 'Teacher dashboard | QuizMaster',
     canActivate: [roleGuard('teacher')],
-    loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil),
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'profile',
     title: 'My profile | QuizMaster',
     canActivate: [signedIn],
-    loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil),
+    loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
   },
   {
     path: 'professeur',
     canActivate: [roleGuard('teacher')],
     children: [
-      { path: 'dashboard', title: 'Professor dashboard | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
-      { path: 'profil', title: 'Professor profile | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
+      { path: 'dashboard', title: 'Professor dashboard | QuizMaster', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard) },
+      { path: 'profil', title: 'Professor profile | QuizMaster', loadComponent: () => import('./features/profile/profile').then((m) => m.Profile) },
     ],
   },
   {
     path: 'etudiant',
     canActivate: [roleGuard('student')],
     children: [
-      { path: 'dashboard', title: 'Student dashboard | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
-      { path: 'profil', title: 'Student profile | QuizMaster', loadComponent: () => import('./features/accueil/accueil').then((m) => m.Accueil) },
-      { path: 'rejoindre', title: 'Join a quiz | QuizMaster', loadComponent: () => import('./features/rejoindre-quiz/rejoindre-quiz').then((m) => m.RejoindreQuiz) },
+      { path: 'dashboard', title: 'Student dashboard | QuizMaster', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard) },
+      { path: 'profil', title: 'Student profile | QuizMaster', loadComponent: () => import('./features/profile/profile').then((m) => m.Profile) },
+      { path: 'rejoindre', title: 'Join a quiz | QuizMaster', loadComponent: () => import('./features/dashboard/join-quiz').then((m) => m.JoinQuiz) },
     ],
   },
 
@@ -95,20 +95,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalogue/catalogue').then((m) => m.Catalogue),
   },
   {
-    path: 'rejoindre',
-    title: 'Rejoindre un quiz | QuizMaster',
-    loadComponent: () => import('./features/rejoindre-quiz/rejoindre-quiz').then((m) => m.RejoindreQuiz),
-  },
-  {
     path: 'creer',
-    canActivate: [professeurGuard],
+    canActivate: [roleGuard('teacher')],
     title: 'Créer un quiz | QuizMaster',
     loadComponent: () => import('./features/creer-quiz/creer-quiz').then((m) => m.CreerQuiz),
-  },
-  {
-    path: 'acces-refuse',
-    title: 'Accès refusé | QuizMaster',
-    loadComponent: () => import('./features/auth/acces-refuse').then((m) => m.AccesRefuse),
   },
 
   // Results, history and leaderboard

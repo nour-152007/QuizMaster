@@ -15,7 +15,6 @@ describe('ListeQuestions', () => {
     fixture.componentRef.setInput('questions', new FormArray<FormGroup>([]));
     fixture.detectChanges();
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('questions', new FormArray<FormGroup>([]));
     await fixture.whenStable();
   });
 
