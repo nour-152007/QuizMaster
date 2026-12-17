@@ -54,16 +54,16 @@
 
       <section class="question" aria-labelledby="question-title">
         <div class="question__meta">
-          <span>{{ textes.score }} : {{ score() }}</span>
-          <span class="chrono" [class.chrono--urgent]="tempsRestant() <= 30" role="timer"
+          @if (!modeExamen()) { <span>{{ textes.score }} : {{ score() }}</span> }
+          @if (!modeRevision()) { <span class="chrono" [class.chrono--urgent]="tempsRestant() <= 30" role="timer"
             [attr.aria-label]="tempsRestant() + ' ' + textes.secondes">
               {{ modeExamen() ? afficherTemps(tempsRestant()) : tempsRestant() + ' ' + textes.secondes }}
-          </span>
+          </span> }
         </div>
-        <div class="chrono__piste" aria-hidden="true">
+        @if (!modeRevision()) { <div class="chrono__piste" aria-hidden="true">
           <div class="chrono__barre" [class.chrono__barre--urgent]="tempsRestant() <= 5"
             [style.width.%]="pourcentageTemps()"></div>
-        </div>
+        </div> }
 
         <h2 id="question-title">{{ q.texte }}</h2>
         <ol class="choix">
@@ -126,6 +126,7 @@
             @if (item.reponse && !item.reponse.correcte && peutAfficherCorrections()) {
               <p>{{ textes.reponseCorrecte }} : {{ item.question.choix[item.question.bonneReponse] }}</p>
             }
+            @if (item.question.explication) { <p>{{ item.question.explication }}</p> }
           </li>
         }
       </ol> }

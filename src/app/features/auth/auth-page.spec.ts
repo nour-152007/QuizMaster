@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -12,11 +13,11 @@ describe('AuthPage role redirects', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [AuthPage],
-      providers: [provideRouter([]), provideHttpClient()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     auth = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
-    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   });
 
   afterEach(() => localStorage.clear());
@@ -32,7 +33,7 @@ describe('AuthPage role redirects', () => {
     await page.submit();
 
     expect(auth.profile()?.role).toBe('teacher');
-    expect(router.navigate).toHaveBeenCalledWith(['/professeur/dashboard']);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/professeur/dashboard');
   });
 
   it('redirects a student to the student dashboard', async () => {
@@ -46,6 +47,6 @@ describe('AuthPage role redirects', () => {
     await page.submit();
 
     expect(auth.profile()?.role).toBe('student');
-    expect(router.navigate).toHaveBeenCalledWith(['/etudiant/dashboard']);
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/etudiant/dashboard');
   });
 });

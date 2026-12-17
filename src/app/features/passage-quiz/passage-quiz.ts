@@ -86,6 +86,7 @@ export class PassageQuiz implements OnInit {
   readonly quizCommence = signal(false);
   private attemptId: string = crypto.randomUUID();
   readonly modeExamen = computed(() => estModeExamen(this.quiz().mode));
+  readonly modeRevision = computed(() => this.quiz().mode === 'revision');
   readonly peutAfficherCorrections = computed(() => !this.modeExamen() || this.quiz().afficherCorrectionsApres !== false && this.quiz().showCorrectionsAfterSubmit !== false && this.quiz().afficherCorrections !== false);
   readonly peutAfficherScore = computed(() => !this.modeExamen() || this.quiz().afficherScoreImmediatement !== false);
   readonly dureeExamenSecondes = computed(() => Math.max(1, (this.quiz().durationMinutes ?? this.quiz().dureeMinutes ?? 60) * 60));
@@ -101,9 +102,9 @@ export class PassageQuiz implements OnInit {
     this.total() > 0 ? ((this.indexCourant() + 1) / this.total()) * 100 : 0,
   );
   readonly resultatQuestions = computed(() =>
-    this.quiz().questions.map((question, index) => ({
+    this.quiz().questions.map((question) => ({
       question,
-      reponse: this.reponses()[index],
+      reponse: this.reponses().find((answer) => answer.questionId === question.id),
     })),
   );
 
@@ -167,7 +168,7 @@ export class PassageQuiz implements OnInit {
       this.indexCourant.set(firstUnanswered < 0 ? this.total() - 1 : firstUnanswered);
       this.restaurerReponseCourante();
       this.timer.demarrer(remaining);
-    } else {
+    } else if (!this.modeRevision()) {
       this.timer.demarrer(TEMPS_PAR_QUESTION);
     }
   }
@@ -189,7 +190,7 @@ export class PassageQuiz implements OnInit {
 
     this.indexCourant.update((index) => index + 1);
     this.restaurerReponseCourante();
-    if (!this.modeExamen()) this.timer.demarrer(TEMPS_PAR_QUESTION);
+    if (!this.modeExamen() && !this.modeRevision()) this.timer.demarrer(TEMPS_PAR_QUESTION);
   }
 
   precedent(): void {
@@ -217,7 +218,7 @@ export class PassageQuiz implements OnInit {
           if (remaining > 0) this.timer.demarrer(remaining);
           else this.terminerExamenAutomatiquement();
         }
-      } else this.timer.demarrer(TEMPS_PAR_QUESTION);
+      } else if (!this.modeRevision()) this.timer.demarrer(TEMPS_PAR_QUESTION);
     }
   }
 
