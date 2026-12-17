@@ -7,7 +7,7 @@ import { map, startWith } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
-import { Difficulte, ModeEvaluation, Quiz } from '../../shared/models/quiz.model';
+import { Difficulte, estModeExamen, ModeEvaluation, Quiz } from '../../shared/models/quiz.model';
 import { ListeQuestions } from './liste-questions/liste-questions';
 
 const DUREE_ACCUEIL_MS = 3000;
@@ -115,7 +115,7 @@ export class CreerQuiz {
 
   readonly questionsCount = computed(() => this.formValue().questions?.length ?? this.questions.length);
   readonly modeSelectionne = computed(() => this.formValue().mode ?? 'test');
-  readonly modeExamen = computed(() => this.modeSelectionne() === 'examen' || this.modeSelectionne() === 'temps-limite');
+  readonly modeExamen = computed(() => estModeExamen(this.modeSelectionne()));
   readonly modeSelectionneLabel = computed(() => {
     const mode = this.modes.find((item) => item.valeur === this.modeSelectionne()) ?? this.modes[0];
     return this.i18n.translate(mode.cle);
@@ -124,7 +124,7 @@ export class CreerQuiz {
 
   readonly datesInvalides = computed(() => {
     const { mode, dateOuverture, dateFermeture } = this.formValue();
-    if (mode !== 'examen' || !dateOuverture || !dateFermeture) return false;
+    if ((mode !== 'examen' && mode !== 'temps-limite') || !dateOuverture || !dateFermeture) return false;
     const ouverture = Date.parse(dateOuverture);
     const fermeture = Date.parse(dateFermeture);
     return !Number.isFinite(ouverture) || !Number.isFinite(fermeture) || fermeture <= ouverture;
@@ -436,6 +436,7 @@ export class CreerQuiz {
 
   private construireQuiz(publie: boolean, id: number): Quiz {
     const value = this.form.getRawValue();
+    const modeExamen = estModeExamen(value.mode);
     return {
       id,
       titre: (value.titre ?? '').trim(),
@@ -443,12 +444,12 @@ export class CreerQuiz {
       difficulte: value.difficulte as Difficulte,
       mode: value.mode as ModeEvaluation,
       description: (value.description ?? '').trim(),
-      dureeMinutes: value.mode === 'examen' ? value.dureeMinutes : null,
-      nombreTentativesMax: value.mode === 'examen' ? value.nombreTentativesMax : null,
-      dateOuverture: value.mode === 'examen' && value.dateOuverture ? new Date(value.dateOuverture).toISOString() : null,
-      dateFermeture: value.mode === 'examen' && value.dateFermeture ? new Date(value.dateFermeture).toISOString() : null,
-      afficherScoreImmediatement: value.mode !== 'examen' || value.afficherScoreImmediatement === true,
-      afficherCorrectionsApres: value.mode !== 'examen' || value.afficherCorrectionsApres === true,
+      dureeMinutes: modeExamen ? value.dureeMinutes : null,
+      nombreTentativesMax: modeExamen ? value.nombreTentativesMax : null,
+      dateOuverture: modeExamen && value.dateOuverture ? new Date(value.dateOuverture).toISOString() : null,
+      dateFermeture: modeExamen && value.dateFermeture ? new Date(value.dateFermeture).toISOString() : null,
+      afficherScoreImmediatement: !modeExamen || value.afficherScoreImmediatement === true,
+      afficherCorrectionsApres: !modeExamen || value.afficherCorrectionsApres === true,
       code: value.codeAccesMode === 'personnalise' ? String(value.codeAcces ?? '').trim().toUpperCase() : undefined,
       ownerId: this.auth.profile()?.id,
       published: publie,

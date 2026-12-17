@@ -53,6 +53,18 @@ export class QuizService {
     return this.quizzesState().find((quiz) => quiz.code?.toUpperCase() === normalized);
   }
 
+  codeAccesDisponible(code: string, quizIdExclu?: number): boolean {
+    const normalized = code.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(normalized)) return false;
+    return ![...this.quizzesState(), ...this.readCreatedQuizzes()].some(
+      (quiz) => quiz.id !== quizIdExclu && quiz.code?.trim().toUpperCase() === normalized,
+    );
+  }
+
+  genererCodeAcces(): string {
+    return this.genererCodeUnique();
+  }
+
   etatAcces(quiz: Quiz | undefined, maintenant = new Date()): EtatAccesQuiz {
     if (!quiz) return 'introuvable';
     const status: StatutQuiz = quiz.statut ?? (quiz.published ? 'publie' : 'brouillon');
@@ -120,11 +132,21 @@ export class QuizService {
     return updated;
   }
 
-  addQuiz(quiz: Quiz): void {
+  addQuiz(quiz: Quiz): Quiz | null {
+    const code = quiz.code?.trim().toUpperCase();
+    if (code && !this.codeAccesDisponible(code, quiz.id)) {
+      this.errorState.set('Ce code d’accès est invalide ou déjà utilisé.');
+      return null;
+    }
+    const created: Quiz = {
+      ...quiz,
+      code: code || (quiz.published || quiz.statut === 'publie' ? this.genererCodeUnique() : undefined),
+    };
     // Read storage first: the signal may still be empty if addQuiz runs before loadQuizzes.
-    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [quiz]);
-    this.quizzesState.set(this.mergeById(this.quizzesState(), [quiz]));
+    const savedQuizzes = this.mergeById(this.readCreatedQuizzes(), [created]);
+    this.quizzesState.set(this.mergeById(this.quizzesState(), [created]));
     this.writeCreatedQuizzes(savedQuizzes);
+    return created;
   }
 
   updateQuiz(quiz: Quiz): void {
@@ -149,7 +171,7 @@ export class QuizService {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const codes = new Set(
       [...this.quizzesState(), ...this.readCreatedQuizzes()]
-        .map((quiz) => quiz.code)
+        .map((quiz) => quiz.code?.trim().toUpperCase())
         .filter((code): code is string => Boolean(code)),
     );
     let code = '';

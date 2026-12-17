@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CarteQuiz } from '../../shared/carte-quiz/carte-quiz';
 import { QuizService } from '../../core/services/quiz.service';
 import { I18nService } from '../../core/services/i18n.service';
-import { ModeEvaluation, Quiz, Texte } from '../../shared/models/quiz.model';
+import { estModeExamen, ModeEvaluation, Quiz, Texte } from '../../shared/models/quiz.model';
 import { TextePipe } from '../../shared/pipes/texte.pipe';
 
 type Filtre = 'tous' | ModeEvaluation;
@@ -103,8 +103,8 @@ export class Catalogue implements OnInit {
   }
 
   // Un quiz sans mode est considéré comme un test
-  modeDe(q: Quiz): ModeEvaluation {
-    return q.mode ?? 'test';
+  modeDe(q: Quiz): 'test' | 'examen' {
+    return estModeExamen(q.mode) ? 'examen' : 'test';
   }
 
   choisir(f: Filtre): void {

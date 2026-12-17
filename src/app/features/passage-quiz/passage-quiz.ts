@@ -16,7 +16,7 @@ import { HistoriqueService } from '../../core/services/historique.service';
 
 import { TimerService } from '../../core/services/timer.service';
 import { ProgressService } from '../../core/services/progress.service';
-import { Quiz, Reponse, Resultat, Texte } from '../../shared/models/quiz.model';
+import { estModeExamen, Quiz, Reponse, Resultat, Texte } from '../../shared/models/quiz.model';
 import { QUIZ_EXEMPLE } from './passage-quiz.sample';
 
 const TEMPS_PAR_QUESTION = 20;
@@ -27,7 +27,6 @@ type QuizDePassage = Omit<Quiz, 'questions' | 'titre' | 'passage' | 'categorie'>
   titre: string;
   categorie: string;
   passage?: string;
-  mode?: 'test' | 'examen';
   durationMinutes?: number;
   dureeMinutes?: number | null;
   showCorrectionsAfterSubmit?: boolean;
@@ -86,7 +85,7 @@ export class PassageQuiz implements OnInit {
   readonly pseudoInvalide = signal(false);
   readonly quizCommence = signal(false);
   private attemptId: string = crypto.randomUUID();
-  readonly modeExamen = computed(() => this.quiz().mode === 'examen');
+  readonly modeExamen = computed(() => estModeExamen(this.quiz().mode));
   readonly peutAfficherCorrections = computed(() => !this.modeExamen() || this.quiz().afficherCorrectionsApres !== false && this.quiz().showCorrectionsAfterSubmit !== false && this.quiz().afficherCorrections !== false);
   readonly peutAfficherScore = computed(() => !this.modeExamen() || this.quiz().afficherScoreImmediatement !== false);
   readonly dureeExamenSecondes = computed(() => Math.max(1, (this.quiz().durationMinutes ?? this.quiz().dureeMinutes ?? 60) * 60));
@@ -241,7 +240,7 @@ export class PassageQuiz implements OnInit {
       date: new Date().toISOString(),
       attemptId: this.attemptId,
       studentId: this.auth.profile()?.id,
-      mode: this.modeExamen() ? 'examen' : 'test',
+      mode: this.quiz().mode ?? 'test',
       scoreVisible: this.peutAfficherScore(),
     };
     const rewarded = resultat.scoreVisible ? this.progress.record(resultat, this.attemptId) : null;
