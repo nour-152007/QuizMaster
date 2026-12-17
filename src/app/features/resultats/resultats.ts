@@ -33,7 +33,7 @@ export class Resultats {
   private readonly historique = inject(HistoriqueService);
   private readonly classement = inject(ClassementService);
   private readonly auth = inject(AuthService);
-  private readonly i18n = inject(I18nService);
+  readonly i18n = inject(I18nService);
 
   readonly resultat = signal<Resultat | undefined>(this.readResult());
   readonly progress = signal<ResultProgress>(this.readProgress());
@@ -50,7 +50,7 @@ export class Resultats {
         numero: index + 1,
         texte: question ? this.traduire(question.texte) : `Question ${index + 1}`,
         choixJoueur: answer.choixIndex === null
-          ? 'No answer'
+          ? this.i18n.translate('quiz.sans_reponse')
           : question ? this.traduire(question.choix[answer.choixIndex]) : '—',
         bonneReponse: question ? this.traduire(question.choix[question.bonneReponse]) : '—',
         correcte: answer.correcte,
@@ -69,10 +69,10 @@ export class Resultats {
   });
   readonly message = computed(() => {
     const rate = this.resultat()?.tauxReussite ?? 0;
-    if (rate >= 90) return { icone: '🏆', titre: 'Excellent!', texte: 'Outstanding work on this quiz.' };
-    if (rate >= 70) return { icone: '🎉', titre: 'Great work!', texte: 'You are making strong progress.' };
-    if (rate >= 40) return { icone: '👍', titre: 'Good effort!', texte: 'A little more practice will help.' };
-    return { icone: '💪', titre: 'Keep learning!', texte: 'Every attempt is a chance to improve.' };
+    if (rate >= 90) return { icone: '🏆', titre: this.i18n.translate('resultats.excellent_titre'), texte: this.i18n.translate('resultats.excellent_texte') };
+    if (rate >= 70) return { icone: '🎉', titre: this.i18n.translate('resultats.bien_titre'), texte: this.i18n.translate('resultats.bien_texte') };
+    if (rate >= 40) return { icone: '👍', titre: this.i18n.translate('resultats.moyen_titre'), texte: this.i18n.translate('resultats.moyen_texte') };
+    return { icone: '💪', titre: this.i18n.translate('resultats.faible_titre'), texte: this.i18n.translate('resultats.faible_texte') };
   });
 
   constructor() {

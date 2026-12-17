@@ -11,41 +11,41 @@
     </div>
 
     <div class="stats" aria-label="Quiz score breakdown">
-      <div class="stat juste"><span class="valeur">{{ stats().justes }}</span><span class="libelle">Correct</span></div>
-      <div class="stat fausse"><span class="valeur">{{ stats().fausses }}</span><span class="libelle">Incorrect</span></div>
-      <div class="stat sans"><span class="valeur">{{ stats().sansReponse }}</span><span class="libelle">Unanswered</span></div>
+      <div class="stat juste"><span class="valeur">{{ stats().justes }}</span><span class="libelle">{{ i18n.translate('resultats.justes') }}</span></div>
+      <div class="stat fausse"><span class="valeur">{{ stats().fausses }}</span><span class="libelle">{{ i18n.translate('resultats.fausses') }}</span></div>
+      <div class="stat sans"><span class="valeur">{{ stats().sansReponse }}</span><span class="libelle">{{ i18n.translate('resultats.sans_reponse') }}</span></div>
     </div>
 
     <section class="xp-panel" aria-labelledby="xp-title">
       @if (progress().levelledUp) {
-        <p class="level-up" role="status">Level up! You reached Level {{ progress().level.level }} · {{ progress().level.name }}.</p>
+        <p class="level-up" role="status">{{ i18n.translate('resultats.level_up') }} {{ progress().level.level }} · {{ progress().level.name }}.</p>
       }
-      <div class="xp-summary"><span class="level-badge" aria-hidden="true">{{ progress().level.level }}</span><div><h2 id="xp-title">Level {{ progress().level.level }} · {{ progress().level.name }}</h2><p>{{ progress().totalXp }} total XP · +{{ result.xpEarned ?? 0 }} XP this quiz</p></div></div>
+      <div class="xp-summary"><span class="level-badge" aria-hidden="true">{{ progress().level.level }}</span><div><h2 id="xp-title">{{ i18n.translate('resultats.niveau') }} {{ progress().level.level }} · {{ progress().level.name }}</h2><p>{{ progress().totalXp }} {{ i18n.translate('resultats.xp_total') }} · +{{ result.xpEarned ?? 0 }} {{ i18n.translate('resultats.xp_quiz') }}</p></div></div>
       <div class="xp-track" role="progressbar" aria-label="Progress to next level" [attr.aria-valuenow]="progress().levelProgress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="progress().levelProgress"></span></div>
-      @if (progress().nextLevel; as next) { <p class="xp-next">{{ next.xp - progress().totalXp }} XP to Level {{ next.level }} · {{ next.name }}</p> }
-      @else { <p class="xp-next">You reached the highest level.</p> }
+      @if (progress().nextLevel; as next) { <p class="xp-next">{{ next.xp - progress().totalXp }} {{ i18n.translate('resultats.xp_vers') }} {{ next.level }} · {{ next.name }}</p> }
+      @else { <p class="xp-next">{{ i18n.translate('resultats.niveau_max') }}</p> }
     </section>
 
-    <h2>Answer review</h2>
+    <h2>{{ i18n.translate('resultats.details') }}</h2>
     <ol class="details">
       @for (detail of details(); track detail.numero) {
         <li [class.juste]="detail.correcte" [class.faux]="!detail.correcte">
           <span class="icone" aria-hidden="true">{{ detail.correcte ? '✓' : '×' }}</span>
-          <div class="contenu"><p class="question">{{ detail.numero }}. {{ detail.texte }}</p><p class="reponse">Your answer: {{ detail.choixJoueur }}</p>@if (!detail.correcte) { <p class="bonne">Correct answer: {{ detail.bonneReponse }}</p> }</div>
+          <div class="contenu"><p class="question">{{ detail.numero }}. {{ detail.texte }}</p><p class="reponse">{{ i18n.translate('resultats.votre_reponse') }} : {{ detail.choixJoueur }}</p>@if (!detail.correcte) { <p class="bonne">{{ i18n.translate('resultats.bonne_reponse') }} : {{ detail.bonneReponse }}</p> }</div>
         </li>
       }
     </ol>
 
     <nav class="boutons" aria-label="Result actions">
-      <a class="btn principal" [routerLink]="['/quiz', result.quizId, 'acces']">Try again</a>
-      <a class="btn" routerLink="/student">Dashboard</a>
-      <a class="btn" routerLink="/classement">Leaderboard</a>
-      <a class="btn" routerLink="/historique">History</a>
-      <a class="btn" routerLink="/catalogue">Quiz catalogue</a>
+      <a class="btn principal" [routerLink]="['/quiz', result.quizId, 'acces']">{{ i18n.translate('resultats.rejouer') }}</a>
+      <a class="btn" routerLink="/student">{{ i18n.translate('navbar.dashboard') }}</a>
+      <a class="btn" routerLink="/classement">{{ i18n.translate('navbar.leaderboard') }}</a>
+      <a class="btn" routerLink="/historique">{{ i18n.translate('navbar.history') }}</a>
+      <a class="btn" routerLink="/catalogue">{{ i18n.translate('navbar.catalogue') }}</a>
     </nav>
   </section>
 } @else {
   <section class="resultats vide" aria-labelledby="empty-title">
-    <h1 id="empty-title">No results to show</h1><p>Complete a quiz to see your score and XP progress here.</p><a class="btn principal" routerLink="/catalogue">Browse quizzes</a>
+    <h1 id="empty-title">{{ i18n.translate('resultats.missing') }}</h1><p>{{ i18n.translate('resultats.vide_texte') }}</p><a class="btn principal" routerLink="/catalogue">{{ i18n.translate('resultats.aller_catalogue') }}</a>
   </section>
 }
