@@ -26,7 +26,7 @@
         <select (change)="choisir($event)">
           <option value="tous">{{ i18n.t('historique.all') }}</option>
           @for (q of quizzes(); track q.id) {
-            <option [value]="q.id">{{ q.titre }}</option>
+            <option [value]="q.id">{{ q.titre | texte }}</option>
           }
         </select>
       </label>
