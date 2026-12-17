@@ -3,17 +3,20 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HistoriqueService } from '../../core/services/historique.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { QuizService } from '../../core/services/quiz.service';
 import { Resultat } from '../../shared/models/quiz.model';
+import { TextePipe } from '../../shared/pipes/texte.pipe';
 
 @Component({
   selector: 'app-historique',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TextePipe],
   styleUrl: './historique.scss',
   templateUrl: './historique.html',
 })
 export class Historique {
   readonly i18n = inject(I18nService);
   private readonly historique = inject(HistoriqueService);
+  private readonly quizService = inject(QuizService);
 
   // Toutes les parties enregistrées (la plus récente en premier)
   readonly parties = this.historique.parties;
@@ -22,7 +25,17 @@ export class Historique {
   readonly filtre = signal<number | 'tous'>('tous');
 
   // Liste des quiz déjà joués, pour remplir le filtre sans doublon
-  readonly quizzes = computed(() => {
+  readonly quizzes = this.quizService.quizzes;
+
+  constructor() {
+    // Si la page est rechargée, la liste des quiz est vide : on la recharge
+    if (this.quizService.quizzes().length === 0) {
+      this.quizService.loadQuizzes().subscribe();
+    }
+  }
+
+  // (ancien calcul, plus utilisé)
+  readonly quizzesJoues = computed(() => {
     const vus = new Map<number, string>();
     for (const p of this.parties()) vus.set(p.quizId, p.quizTitre);
     return [...vus].map(([id, titre]) => ({ id, titre }));
